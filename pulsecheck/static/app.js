@@ -6,9 +6,9 @@ function message(text,error=false){$('message').textContent=text;$('message').cl
 function when(value){return value?new Date(value).toLocaleString():'Not checked yet';}
 function duration(start,end){const seconds=Math.max(0,Math.round((new Date(end||Date.now())-new Date(start))/1000));return seconds<60?seconds+'s':seconds<3600?Math.floor(seconds/60)+'m '+seconds%60+'s':Math.floor(seconds/3600)+'h '+Math.floor(seconds%3600/60)+'m';}
 function incidentHTML(items){return items.length?items.map(i=>`<article class="incident"><span class="state ${i.resolved_at?'up':'down'}">${i.resolved_at?'resolved':'open'}</span><strong>${escape(i.name)}</strong><p>Opened ${escape(when(i.opened_at))}</p><p>${i.resolved_at?'Recovered '+escape(when(i.resolved_at)):'Waiting for sustained recovery'} · ${duration(i.opened_at,i.resolved_at)} ${i.resolved_at?'duration':'elapsed'}</p><button class="text-button" data-inspect="${i.monitor_id}">Investigate service →</button></article>`).join(''):'<p class="empty">No matching incidents. Confirmed outages will appear here.</p>';}
-function chart(samples,width=650,height=150){
+function chart(samples,width=650,height=150,ceiling=1){
  if(!samples.length)return '<p class="empty">No checks in this window.</p>';
- const max=Math.max(1,...samples.filter(s=>s.ok).map(s=>s.latency_ms)),x=i=>15+(width-30)*i/Math.max(1,samples.length-1),y=v=>height-22-(height-45)*v/max;
+ const max=Math.max(ceiling,...samples.filter(s=>s.ok).map(s=>s.latency_ms)),x=i=>15+(width-30)*i/Math.max(1,samples.length-1),y=v=>height-22-(height-45)*v/max;
  let segments=[],line=[];
  samples.forEach((s,i)=>{if(!s.ok){if(line.length)segments.push(line.join(' '));line=[];}else line.push(x(i)+','+y(s.latency_ms));});if(line.length)segments.push(line.join(' '));
  return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Response latency for recorded checks"><line x1="15" y1="${height-22}" x2="${width-15}" y2="${height-22}" stroke="#405268"/>${segments.map(points=>`<polyline points="${points}" fill="none" stroke="#65d9b1" stroke-width="2"/>`).join('')}${samples.map((s,i)=>`<circle cx="${x(i)}" cy="${s.ok?y(s.latency_ms):height-22}" r="${s.ok?2:4}" fill="${s.ok?'#65d9b1':'#ff8c91'}"><title>${escape(when(s.checked_at))}: ${s.ok?s.latency_ms+' ms':escape(s.error||'failed')}</title></circle>`).join('')}<text x="15" y="13" fill="#96a6bd" font-size="10">${Math.round(max)} ms</text><text x="15" y="${height-4}" fill="#96a6bd" font-size="9">${escape(new Date(samples[0].checked_at).toLocaleTimeString())}</text><text x="${width-15}" y="${height-4}" text-anchor="end" fill="#96a6bd" font-size="9">${escape(new Date(samples.at(-1).checked_at).toLocaleTimeString())}</text></svg>`;
@@ -16,9 +16,11 @@ function chart(samples,width=650,height=150){
 function renderServices(){
  if(!report||!analytics)return;const query=$('monitor-search').value.toLowerCase(),state=$('state-filter').value;
  const monitors=report.monitors.filter(m=>(m.name+' '+m.url).toLowerCase().includes(query)&&(state==='all'||(m.enabled?m.state:'paused')===state));
+ const peak=Math.max(1,...analytics.monitors.flatMap(m=>m.recent.filter(s=>s.ok).map(s=>s.latency_ms)));
+ const ceiling=Math.ceil(peak/10)*10;
  $('monitors').innerHTML=monitors.length?monitors.map(m=>{
  const a=analytics.monitors.find(a=>a.monitor_id===m.id),last=a?.last_sample;
- return `<article class="monitor monitor-card"><div class="monitor-top"><div><h3><button class="monitor-name" data-inspect="${m.id}">${escape(m.name)} ↗</button></h3><span class="url">${escape(m.url)}</span></div><span class="state ${m.enabled?m.state:'paused'}">${m.enabled?escape(m.state):'paused'}</span></div><div class="metric-row"><div class="metric">${a?.success_rate==null?'—':a.success_rate+'%'}<small>CHECK SUCCESS</small></div><div class="metric">${a?.p95_ms==null?'—':a.p95_ms+' ms'}<small>SUCCESSFUL P95</small></div><div class="metric">${a?.average_ms==null?'—':a.average_ms+' ms'}<small>AVERAGE RESPONSE</small></div></div><div class="sample-strip" aria-label="Recent check results">${a?.recent.length?a.recent.map(s=>`<span class="sample ${s.ok?'ok':'failed'}" title="${escape(when(s.checked_at))} · ${s.ok?s.latency_ms+' ms':escape(s.error||'failed')}"></span>`).join(''):'<span class="no-samples">Waiting for the first observation</span>'}</div><div class="monitor-bottom"><span>${a?.checks||0} samples · ${a?.failures||0} failed</span><button class="text-button" data-inspect="${m.id}">Inspect checks →</button>${report.public_demo?'':`<button class="secondary pause" data-id="${m.id}" data-enabled="${m.enabled}">${m.enabled?'Pause':'Resume'}</button>`}</div><p class="last-response">${last?`${last.ok?'Last response':'Last failure'}: ${last.status_code??escape(last.error)} · ${escape(when(last.checked_at))}`:'No observed response yet'}</p></article>`;
+ return `<article class="monitor monitor-card"><div class="monitor-top"><div><h3><button class="monitor-name" data-inspect="${m.id}">${escape(m.name)} ↗</button></h3><span class="url">${escape(m.url)}</span></div><span class="state ${m.enabled?m.state:'paused'}">${m.enabled?escape(m.state):'paused'}</span></div><div class="metric-row"><div class="metric">${a?.success_rate==null?'—':a.success_rate+'%'}<small>Success</small></div><div class="metric">${a?.p95_ms==null?'—':a.p95_ms+' ms'}<small>P95 latency</small></div><div class="metric">${a?.average_ms==null?'—':a.average_ms+' ms'}<small>Average</small></div></div><div class="sparkline">${a?.recent.length?chart(a.recent,360,124,ceiling):''}</div><div class="sample-strip" aria-label="Recent check results">${a?.recent.length?a.recent.map(s=>`<span class="sample ${s.ok?'ok':'failed'}" title="${escape(when(s.checked_at))} · ${s.ok?s.latency_ms+' ms':escape(s.error||'failed')}"></span>`).join(''):'<span class="no-samples">Waiting for the first observation</span>'}</div><div class="monitor-bottom"><span>${a?.checks||0} samples · ${a?.failures||0} failed</span><button class="text-button" data-inspect="${m.id}">Inspect checks →</button>${report.public_demo?'':`<button class="secondary pause" data-id="${m.id}" data-enabled="${m.enabled}">${m.enabled?'Pause':'Resume'}</button>`}</div><p class="last-response">${last?`${last.ok?'Last response':'Last failure'}: ${last.status_code??escape(last.error)} · ${escape(when(last.checked_at))}`:'No observed response yet'}</p></article>`;
  }).join(''):'<p class="empty">No services match these filters.</p>';
 }
 function renderIncidents(){const filter=$('incident-filter').value;$('incidents').innerHTML=incidentHTML(incidents.filter(i=>filter==='all'||(filter==='open'?!i.resolved_at:!!i.resolved_at)));}
@@ -34,10 +36,31 @@ async function refresh(){
  const sampled=analytics.monitors.reduce((s,m)=>s+m.checks,0),failed=analytics.monitors.reduce((s,m)=>s+m.failures,0);
  $('total').textContent=report.monitors.length;$('up-count').textContent=enabled.filter(m=>m.state==='up').length+' healthy · '+(report.monitors.length-enabled.length)+' paused';$('open').textContent=report.open_incidents;$('incident-context').textContent=incidents.filter(i=>i.resolved_at).length+' resolved in retained history';$('samples').textContent=sampled;$('sample-context').textContent=`Last ${analytics.window_hours} hour${analytics.window_hours===1?'':'s'} · ${failed} failures`;$('success').textContent=sampled?(100*(sampled-failed)/sampled).toFixed(2)+'%':'—';
  $('updated').textContent='Updated '+new Date(report.as_of).toLocaleTimeString();$('freshness').textContent=report.monitors.length&&report.monitors.some(m=>m.last_checked_at)?'Latest probe: '+when(report.monitors.map(m=>m.last_checked_at).filter(Boolean).sort().at(-1)):'Awaiting first probe';
- $('rules').textContent=`Fixed-delay checks every ${report.interval_seconds}s. Incident threshold: ${report.failure_threshold} failures; recovery: ${report.recovery_threshold} successes. Bars represent recent observations, not elapsed uptime.`;
+ $('rules').textContent=`Fixed-delay checks every ${report.interval_seconds}s. Incident threshold: ${report.failure_threshold} failures; recovery: ${report.recovery_threshold} successes. Charts share a latency scale. Each bar represents one check.`;
  const buckets=Array.from({length:24},(_,i)=>({at:analytics.monitors[0]?.buckets[i].at,samples:analytics.monitors.reduce((s,m)=>s+m.buckets[i].samples,0),successes:analytics.monitors.reduce((s,m)=>s+m.buckets[i].successes,0)}));
  const maxBucket=Math.max(1,...buckets.map(b=>b.samples));
- $('window-chart').innerHTML=buckets.map(b=>`<div class="bucket" title="${escape(when(b.at))}: ${b.samples} checks, ${b.samples-b.successes} failed"><span class="bucket-ok" style="height:${b.successes/maxBucket*100}%"></span><span class="bucket-failed" style="height:${(b.samples-b.successes)/maxBucket*100}%"></span></div>`).join('');
+ const chart=$('window-chart');
+ const display=(i)=>{
+   const b=buckets[i];
+   $('window-focus').textContent=b.at?new Date(b.at).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})+' · '+b.samples+' checks · '+(b.samples-b.successes)+' failed':'No samples';
+ };
+ $('window-start').textContent=analytics.window_hours+'h ago';
+ for(const [i,b] of buckets.entries()){
+   let bar=chart.children[i];
+   if(!bar){
+     bar=document.createElement('button');
+     bar.className='bucket';
+     bar.innerHTML='<span class="bucket-ok"></span><span class="bucket-failed"></span>';
+     chart.appendChild(bar);
+   }
+   bar.setAttribute('aria-label',when(b.at)+': '+b.samples+' checks, '+(b.samples-b.successes)+' failed');
+   bar.firstElementChild.style.height=b.successes/maxBucket*100+'%';
+   bar.lastElementChild.style.height=(b.samples-b.successes)/maxBucket*100+'%';
+   bar.onclick=bar.onfocus=bar.onmouseenter=()=>display(i);
+ }
+ const focused=Array.from(chart.children).findIndex(bar=>bar.matches(':focus,:hover'));
+ display(focused<0?23:focused);
+ chart.onmouseleave=()=>{if(!chart.contains(document.activeElement))display(23)};
  $('trend-window').textContent=analytics.window_hours*60/24+' minutes per column';
  renderServices();renderIncidents();
  }catch(e){message('Refresh failed. Showing the last available data. '+e.message,true);$('freshness').textContent=lastRefresh?'Last successful refresh: '+when(lastRefresh):'No live data yet';}finally{refreshing=false;}
@@ -63,5 +86,5 @@ $('add').onsubmit=async event=>{event.preventDefault();const body=Object.fromEnt
 $('monitor-search').oninput=renderServices;$('state-filter').onchange=renderServices;$('incident-filter').onchange=renderIncidents;$('time-window').onchange=refresh;
 $('auto-refresh').onclick=()=>{auto=!auto;$('auto-refresh').textContent='Auto refresh: '+(auto?'on':'off');$('auto-refresh').setAttribute('aria-pressed',String(auto));if(auto)refresh();};
 $('theme').onclick=()=>{document.body.classList.toggle('light');try{localStorage.setItem('pulsecheck-theme',document.body.classList.contains('light')?'light':'dark');}catch{}};
-try{document.body.classList.toggle('light',localStorage.getItem('pulsecheck-theme')==='light');}catch{}
+try{document.body.classList.toggle('light',localStorage.getItem('pulsecheck-theme')!=='dark');}catch{}
 refresh();setInterval(()=>{if(auto&&!document.hidden)refresh();},10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&auto)refresh();});
