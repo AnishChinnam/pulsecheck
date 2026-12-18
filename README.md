@@ -86,7 +86,7 @@ python scripts/verify_demo.py
 
 The tests cover incident thresholds and recovery, failure-streak resets, transaction rollback, restart persistence, percentile population and window boundaries, retries, total deadlines, concurrency limits, overlapping runs, cancellation, allowlist changes, redirects, CSV formula injection and API validation. The demo verification script needs the demo server running and leaves one resolved simulated incident in its database.
 
-An optional GitHub Actions workflow example at `docs/ci-tests.yml.example` runs tests on Python 3.11, 3.12 and 3.13. To enable it, add the file as `.github/workflows/tests.yml` using GitHub's web editor or a connection with workflow permission. The current connection cannot upload workflow files. No remote CI run or result is claimed.
+GitHub Actions (`.github/workflows/tests.yml`) runs the backend tests on Python 3.11, 3.12 and 3.13 on every push to `main`.
 
 ## Scope and tradeoffs
 
