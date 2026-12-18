@@ -7,3 +7,5 @@ data/
 .env
 artifacts/
 .DS_Store
+
+/site/

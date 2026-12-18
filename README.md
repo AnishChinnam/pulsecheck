@@ -4,6 +4,10 @@ A Python API reliability monitor that turns failed HTTP checks into a persistent
 
 ![PulseCheck dashboard showing checks against local demo services](docs/dashboard.jpg)
 
+## Interactive replay
+
+[Simulate an outage and recovery](https://anishchinnam.github.io/pulsecheck/). This browser demo uses synthetic checks from a temporary FastAPI test database. Inspect an incident, change the time window and export a snapshot. No login or running server is needed. To rebuild it with the development dependencies installed, run `python -m scripts.build_demo` and serve `site/`.
+
 ## Public demo
 
 **[Open PulseCheck](https://pulsecheck-anish.onrender.com/)** · [Interactive API docs](https://pulsecheck-anish.onrender.com/docs)
