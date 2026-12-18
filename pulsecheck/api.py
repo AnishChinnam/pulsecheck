@@ -98,6 +98,18 @@ def create_app(db_path=None, settings=None, *, scheduler=True, demo=False, publi
         await asyncio.to_thread(store.monitors)
         return {"status": "ok", "last_cycle_at": app.state.service.last_cycle_at, "last_cycle_error": app.state.service.last_error}
 
+    @app.get("/metrics", include_in_schema=False)
+    async def metrics():
+        report = await asyncio.to_thread(store.summary)
+        values = {
+            "monitors": len(report["monitors"]),
+            "open_incidents": report["open_incidents"],
+            "checks_24h": sum(m["checks_24h"] for m in report["monitors"]),
+        }
+        lines = [f"# TYPE pulsecheck_{key} gauge\npulsecheck_{key} {value}\n"
+                 for key, value in values.items()]
+        return Response("".join(lines), media_type="text/plain; version=0.0.4")
+
     @app.get("/api/summary")
     async def summary():
         result = await asyncio.to_thread(store.summary)

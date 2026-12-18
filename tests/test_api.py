@@ -75,3 +75,13 @@ def test_redirects_are_not_followed_to_other_hosts(tmp_path):
         client.post("/api/monitors", json={"name": "Redirect", "url": "http://localhost"})
         assert client.post("/api/checks/run").json()["results"][0]["ok"] is False
     assert requests == ["http://localhost"]
+
+
+def test_metrics_aggregate_only(client):
+    assert "pulsecheck_monitors 0\n" in client.get("/metrics").text
+    client.post("/api/monitors", json={"name":"Private", "url":"http://localhost/private"})
+    client.post("/api/checks/run")
+    body = client.get("/metrics").text
+    assert "pulsecheck_checks_24h 1\n" in body
+    assert "pulsecheck_open_incidents 0\n" in body
+    assert "private" not in body.lower() and "localhost" not in body
