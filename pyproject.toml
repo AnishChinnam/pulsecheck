@@ -21,3 +21,6 @@ pulsecheck = ["static/*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.setuptools.packages.find]
+include = ["pulsecheck*"]
