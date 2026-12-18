@@ -24,10 +24,16 @@ function renderServices(){
  }).join(''):'<p class="empty">No services match these filters.</p>';
 }
 function renderIncidents(){const filter=$('incident-filter').value;$('incidents').innerHTML=incidentHTML(incidents.filter(i=>filter==='all'||(filter==='open'?!i.resolved_at:!!i.resolved_at)));}
+let refreshQueued=false,refreshError='';
 async function refresh(){
- if(refreshing)return;refreshing=true;
+ if(refreshing){refreshQueued=true;return}
+ refreshing=true;
+ const hours=$('time-window').value;
  try{
- const values=await Promise.all([request('/api/summary'),request('/api/incidents'),request('/api/analytics?hours='+$('time-window').value)]);
+ const values=await Promise.all([request('/api/summary'),request('/api/incidents'),request('/api/analytics?hours='+hours)]);
+ if(hours!==$('time-window').value)return;
+ if(refreshError && $('message').textContent===refreshError)message('');
+ refreshError='';
  [report,incidents,analytics]=values;lastRefresh=Date.now();down=report.demo_down;
  $('demo').classList.toggle('hidden',!report.demo);$('public-note').classList.toggle('hidden',!report.public_demo);$('add').classList.toggle('hidden',report.public_demo);document.querySelector('.bottom').classList.toggle('full-width',report.public_demo);
  $('demo-title').textContent=report.public_demo?'Try the incident workflow':'Local demo environment';$('outage').textContent=down?'Restore checkout service':'Simulate checkout outage';
@@ -63,7 +69,11 @@ async function refresh(){
  chart.onmouseleave=()=>{if(!chart.contains(document.activeElement))display(23)};
  $('trend-window').textContent=analytics.window_hours*60/24+' minutes per column';
  renderServices();renderIncidents();
- }catch(e){message('Refresh failed. Showing the last available data. '+e.message,true);$('freshness').textContent=lastRefresh?'Last successful refresh: '+when(lastRefresh):'No live data yet';}finally{refreshing=false;}
+ }catch(e){refreshError=(lastRefresh?'Refresh failed. Showing the last available data. ':'No data available. ')+e.message;
+ message(refreshError,true);$('freshness').textContent=lastRefresh?'Last successful refresh: '+when(lastRefresh):'No live data yet';}finally{
+   refreshing=false;
+   if(refreshQueued){refreshQueued=false;await refresh();}
+ }
 }
 async function inspect(id){
  selectedMonitor=id;$('monitor-dialog').showModal();$('detail-title').textContent='Loading monitor…';$('detail-error').textContent='';
