@@ -1,0 +1,11 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+rule_files: [rules.yml]
+scrape_configs:
+  - job_name: pulsecheck
+    static_configs:
+      - targets: ['east:10000']
+        labels: {probe: east}
+      - targets: ['west:10000']
+        labels: {probe: west}

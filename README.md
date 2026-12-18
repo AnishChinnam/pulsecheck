@@ -1,5 +1,21 @@
 # PulseCheck
 
+[Load test and monitoring setup](ops/README.md) · [Watch the demo](docs/demo.gif)
+
+<details>
+<summary>Architecture and recorded walkthrough</summary>
+
+```mermaid
+flowchart LR
+Probes --> SQLite --> FastAPI --> Dashboard
+FastAPI --> Metrics --> Prometheus --> Grafana
+Prometheus --> Alerts
+```
+
+![Sample workflow](docs/demo.gif)
+
+</details>
+
 A Python API reliability monitor that turns failed HTTP checks into a persistent incident timeline. A backend portfolio project with a restricted public demo: FastAPI, asyncio, HTTPX, SQLite and pytest.
 
 ![PulseCheck dashboard showing checks against local demo services](docs/dashboard.jpg)
