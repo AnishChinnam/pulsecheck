@@ -1,5 +1,7 @@
 # PulseCheck
 
+[Live 30-day availability study](docs/availability.md)
+
 [Load test and monitoring setup](ops/README.md) · [Watch the demo](docs/demo.gif)
 
 <details>
