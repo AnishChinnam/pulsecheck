@@ -50,7 +50,7 @@ def main():
     html=html.replace('Service health</h1>', 'Incident replay</h1>')
     html=html.replace('href="/api/export.csv"', 'id="csv" download href="checks-0.csv"')
     html=html.replace('Run checks now','Simulate outage')
-    html=html.replace('<div class="health-banner"', '<p>Interactive demo with synthetic checks. Replay a checkout outage and recovery without changing a live service.</p><div class="health-banner"')
+    html=html.replace('<div class="health-banner"', '<p>Simulated checks. Trigger a checkout outage, then restore service to see how the incident resolves.</p><div class="health-banner"')
     html=html.replace('id="auto-refresh"', 'id="auto-refresh" hidden style="display:none"')
     (OUT/'index.html').write_text(html)
     script=(SRC/'app.js').read_text()

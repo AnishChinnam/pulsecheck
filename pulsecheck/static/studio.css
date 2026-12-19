@@ -32,3 +32,29 @@
 .shell .intro{min-height:110px}
 .shell .skyline{mask-image:linear-gradient(90deg,transparent,#000 33%,#000 67%,transparent)}
 @media(max-width:760px){.shell .skyline{mask-image:linear-gradient(90deg,transparent,#000)}}
+
+/* Lead with service status and the selected time window. */
+.shell .intro{isolation:isolate;min-height:168px;margin:22px 0 16px;padding:26px 32px;background:#071e2c;border-radius:12px;overflow:hidden}
+.shell .intro .skyline{display:block;position:absolute;inset:0;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 58%,#0004);background-size:cover;background-position:center 55%;filter:none}
+.shell .intro h1{color:#fff;font-size:clamp(34px,3.6vw,58px);line-height:1.04;letter-spacing:-.045em}
+.shell .intro .controls>*{border-radius:7px;padding:12px 18px;font-weight:700}
+.shell #run{background:#80f0ce;color:#032921;border-color:transparent}
+.shell #run:hover{background:#b2ffe4}
+.shell .intro a.secondary{background:#0a2437;color:white;border:1px solid #ffffff75}
+.shell .intro+p{font-size:14px;color:var(--muted)}
+.shell .health-banner{border-radius:8px;padding:14px 18px}
+.shell .stats{border:1px solid var(--line);border-radius:10px 10px 0 0;overflow:hidden;margin-bottom:0;background:var(--panel)}
+.shell .stats strong{font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.shell .trend-panel{margin:0 0 30px;border-top:0;border-radius:0 0 10px 10px;padding:18px 24px}
+.shell .trend-panel h2{font-size:17px}
+.shell .window-chart{height:84px}
+.shell .window-chart .bucket{border-radius:3px;overflow:hidden}
+.shell .window-chart .bucket:hover{filter:brightness(1.2)}
+.shell .monitor-card{border:1px solid var(--line);border-radius:10px}
+@media(max-width:760px){
+ .shell .intro{align-items:flex-start;justify-content:end;flex-direction:column;min-height:184px;gap:18px;padding:20px}
+ .shell .intro .skyline{mask-image:linear-gradient(25deg,transparent 12%,#000b)}
+ .shell .intro .controls{display:flex;flex-wrap:wrap;width:100%;gap:8px}
+ .shell .intro .controls>*{font-size:13px;padding:11px 9px;flex:1;white-space:nowrap;text-align:center}
+ .shell .trend-panel{padding:16px 12px}
+}
