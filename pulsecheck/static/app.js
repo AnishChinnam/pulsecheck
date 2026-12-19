@@ -3,6 +3,50 @@ const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 let down=false,busy=false,refreshing=false,auto=true,report=null,analytics=null,incidents=[],selectedMonitor=null,lastRefresh=null;
 async function request(url,options={}){const response=await fetch(url,{...options,headers:{'Content-Type':'application/json',...options.headers}});if(!response.ok){const error=await response.json().catch(()=>({}));throw Error(typeof error.detail==='string'?error.detail:`Request failed (${response.status})`);}return response.json();}
 function message(text,error=false){$('message').textContent=text;$('message').classList.toggle('error',error);}
+// A schematic, not a geographic map. The three pins open real monitor details.
+const orbit = $('orbit'), pins = $('pins');
+function drawNetwork(){
+ const canvas=orbit.querySelector('canvas'),ctx=canvas.getContext('2d');
+ ctx.scale(2,2);
+ const glow=ctx.createRadialGradient(300,300,148,300,300,293);
+ glow.addColorStop(0,'#02223900');glow.addColorStop(.28,'#0f74988c');glow.addColorStop(.33,'#58ffeebb');glow.addColorStop(.35,'#02869d70');glow.addColorStop(1,'#02223900');
+ ctx.fillStyle=glow;ctx.fillRect(0,0,600,600);
+ ctx.translate(300,300);ctx.rotate(-.32);
+ const ball=ctx.createRadialGradient(-68,-90,10,0,0,196);
+ ball.addColorStop(0,'#032739');ball.addColorStop(.8,'#064365');ball.addColorStop(1,'#10939c');
+ ctx.fillStyle=ball;ctx.beginPath();ctx.arc(0,0,196,0,Math.PI*2);ctx.fill();
+ for(let a=-1.54;a<1.55;a+=.031){
+   for(let b=-1.54;b<1.55;b+=.031){
+     const x=196*Math.cos(a)*Math.sin(b),y=196*Math.sin(a);
+     const pattern=Math.sin(8*b+6*a)+Math.sin(17*a-4*b)+Math.cos(11*b+8*a)+Math.sin(28*b-24*a)*.38;
+     const edge=1-Math.cos(b)*Math.cos(a);
+     ctx.fillStyle='rgba(136,255,240,'+(pattern>.2?.65:.14)+')';
+     ctx.beginPath();ctx.arc(x,y,Math.max(.45,1.64-edge*1.2),0,Math.PI*2);ctx.fill();
+   }
+ }
+ ctx.strokeStyle='#73e8ff4d';ctx.lineWidth=.8;
+ for(let i=0;i<3;i++){
+   ctx.beginPath();ctx.ellipse(0,0,240+i*16,68+i*17,i*.13,0,Math.PI*2);ctx.stroke();
+ }
+}
+drawNetwork();
+function updateNetwork(monitors){
+ const featured=monitors.slice(0,3);
+ featured.forEach((m,i)=>{
+   let pin=pins.children[i];
+   if(!pin){
+     pin=document.createElement('button');pin.type='button';pins.append(pin);
+   }
+   const state=m.enabled?m.state:'paused';
+   pin.dataset.inspect=m.id;pin.dataset.state=state;
+   pin.textContent=m.name.replace(/ service$/i,'');
+   pin.setAttribute('aria-label','Inspect '+m.name+', '+state);
+   pin.title=m.name+' · '+state;
+ });
+ while(pins.children.length>featured.length)pins.lastElementChild.remove();
+ orbit.dataset.count=featured.length;
+}
+
 function when(value){return value?new Date(value).toLocaleString():'Not checked yet';}
 function duration(start,end){const seconds=Math.max(0,Math.round((new Date(end||Date.now())-new Date(start))/1000));return seconds<60?seconds+'s':seconds<3600?Math.floor(seconds/60)+'m '+seconds%60+'s':Math.floor(seconds/3600)+'h '+Math.floor(seconds%3600/60)+'m';}
 function incidentHTML(items){return items.length?items.map(i=>`<article class="incident"><span class="state ${i.resolved_at?'up':'down'}">${i.resolved_at?'resolved':'open'}</span><strong>${escape(i.name)}</strong><p>Opened ${escape(when(i.opened_at))}</p><p>${i.resolved_at?'Recovered '+escape(when(i.resolved_at)):'Waiting for sustained recovery'} · ${duration(i.opened_at,i.resolved_at)} ${i.resolved_at?'duration':'elapsed'}</p><button class="text-button" data-inspect="${i.monitor_id}">Investigate service →</button></article>`).join(''):'<p class="empty">No matching incidents. Confirmed outages will appear here.</p>';}
@@ -38,6 +82,7 @@ async function refresh(){
  $('demo').classList.toggle('hidden',!report.demo);$('public-note').classList.toggle('hidden',!report.public_demo);$('add').classList.toggle('hidden',report.public_demo);document.querySelector('.bottom').classList.toggle('full-width',report.public_demo);
  $('demo-title').textContent=report.public_demo?'Try the incident workflow':'Local demo environment';$('outage').textContent=down?'Restore checkout service':'Simulate checkout outage';
  const enabled=report.monitors.filter(m=>m.enabled),unhealthy=enabled.filter(m=>['down','degraded'].includes(m.state)),pending=enabled.filter(m=>m.state==='pending');
+ updateNetwork(report.monitors);
  $('overall-status').textContent=unhealthy.length?`${unhealthy.length} service${unhealthy.length===1?' needs':'s need'} attention`:pending.length?'Waiting for initial checks':enabled.length?'All monitored services are responding':'No active monitors';$('health-banner').classList.toggle('unhealthy',!!unhealthy.length);
  const sampled=analytics.monitors.reduce((s,m)=>s+m.checks,0),failed=analytics.monitors.reduce((s,m)=>s+m.failures,0);
  $('total').textContent=report.monitors.length;$('up-count').textContent=enabled.filter(m=>m.state==='up').length+' healthy · '+(report.monitors.length-enabled.length)+' paused';$('open').textContent=report.open_incidents;$('incident-context').textContent=incidents.filter(i=>i.resolved_at).length+' resolved in retained history';$('samples').textContent=sampled;$('sample-context').textContent=`Last ${analytics.window_hours} hour${analytics.window_hours===1?'':'s'} · ${failed} failures`;$('success').textContent=sampled?(100*(sampled-failed)/sampled).toFixed(2)+'%':'—';
