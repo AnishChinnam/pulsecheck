@@ -58,3 +58,37 @@
  .shell .intro .controls>*{font-size:13px;padding:11px 9px;flex:1;white-space:nowrap;text-align:center}
  .shell .trend-panel{padding:16px 12px}
 }
+
+/* Service constellation */
+.shell .intro{display:flex;align-items:flex-start;justify-content:center;flex-direction:column;gap:22px;min-height:clamp(380px,34vw,490px);padding:4% 5%;background:radial-gradient(ellipse at 74% 54%,#053c54,transparent 56%),#031323}
+.shell .intro h1{font-size:clamp(42px,5.2vw,78px);letter-spacing:-.06em}
+.shell .intro .orbit-copy{font-size:17px;line-height:1.5;max-width:350px;color:#b5d4dd;margin:14px 0 0}
+.shell .intro .jump-history{color:#8df2da;text-decoration:none;font-size:14px;padding:6px 0;border-bottom:1px solid #8df2da70}
+#orbit{position:absolute;width:54%;aspect-ratio:1;right:-1%;top:50%;translate:0 -50%;pointer-events:none}
+#orbit :is(canvas,svg,#pins){position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#orbit svg{fill:none;stroke:#ccffef;stroke-width:1.7;filter:drop-shadow(0 0 5px #59ffdc)}
+#orbit[data-count="0"] svg,#orbit[data-count="1"] svg,#orbit[data-count="2"] :is(#route-b,#route-c){display:none}
+#pins button{position:absolute;pointer-events:auto;left:27%;top:41.67%;translate:-12px -50%;max-width:37%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:18px;display:block;background:#021b2fe8;color:white;border:1px solid #8aaab280;box-shadow:0 5px 18px #00192755;font-size:13px;padding:8px 12px;--light:#b3c7cf}
+#pins button:nth-child(2){left:67.17%;top:34.17%;max-width:31%}
+#pins button:nth-child(3){left:51.67%;top:70.5%}
+#pins [data-state=up]{--light:#5efbd3}
+#pins :is([data-state=degraded],[data-state=down]){--light:#ff8367;border-color:var(--light)}
+#pins button:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--light);box-shadow:0 0 9px var(--light);margin-right:7px}
+#pins button:hover,#pins button:focus-visible{border-color:white;transform:translateY(-3px)}
+@media(prefers-reduced-motion:no-preference){
+ html{scroll-behavior:smooth}
+ #pins button{transition:transform .23s}
+ #orbit canvas{animation:orbit-in 1.35s cubic-bezier(.22,.68,.2,1)}
+ @keyframes orbit-in{from{transform:rotate(-26deg) scale(.82);opacity:.2}}
+ #orbit svg path{stroke-dasharray:6 8;animation:route-flow 4s linear 2}
+ @keyframes route-flow{to{stroke-dashoffset:-140}}
+}
+@media(max-width:900px){
+ .shell .intro{min-height:0;padding:24px 20px;gap:15px;align-items:center;text-align:center}
+ .shell .intro #orbit{position:relative;top:auto;right:auto;translate:none;width:min(122%,470px);margin:-13% auto -14%;align-self:center;flex-shrink:0}
+ .shell .intro .controls{width:auto;justify-content:center}
+ .shell .intro .orbit-copy{margin:10px auto 0;font-size:15px}
+ #pins button{font-size:12px;padding:7px}
+}
+@media(min-width:601px) and (max-width:900px){.shell .intro #orbit{margin:-62px auto -70px}}
+@media(max-width:900px){.shell .intro #orbit{margin-inline:0;left:-2%}}
