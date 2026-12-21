@@ -102,11 +102,26 @@ async function refresh(){
  $('updated').textContent='Updated '+new Date(report.as_of).toLocaleTimeString();$('freshness').textContent=report.monitors.length&&report.monitors.some(m=>m.last_checked_at)?'Latest probe: '+when(report.monitors.map(m=>m.last_checked_at).filter(Boolean).sort().at(-1)):'Awaiting first probe';
  $('rules').textContent=`Fixed-delay checks every ${report.interval_seconds}s. Incident threshold: ${report.failure_threshold} failures; recovery: ${report.recovery_threshold} successes. Latency charts share the same scale.`;
  const buckets=Array.from({length:24},(_,i)=>({at:analytics.monitors[0]?.buckets[i].at,samples:analytics.monitors.reduce((s,m)=>s+m.buckets[i].samples,0),successes:analytics.monitors.reduce((s,m)=>s+m.buckets[i].successes,0)}));
- const maxBucket=Math.max(1,...buckets.map(b=>b.samples));
+ // Weight each service by its successful probes. Gaps stay disconnected.
+ for(const [i,b] of buckets.entries()){
+   const sum=analytics.monitors.reduce((total,m)=>{
+     const part=m.buckets[i];
+     return total+(part.avg_ms??0)*part.successes;
+   },0);
+   b.mean=b.successes?sum/b.successes:null;
+ }
+ const peak=Math.max(1,...buckets.map(b=>b.mean??0));
+ let path='';
+ for(const [i,b] of buckets.entries()){
+   if(b.mean===null)continue;
+   const join=buckets[i-1]?.mean!=null;
+   path+=(join?'L':'M')+(40*i+20)+' '+(110-100*b.mean/peak)+' ';
+ }
+ $('response-line').innerHTML=`<path d="${path}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
  const chart=$('window-chart');
  const display=(i)=>{
    const b=buckets[i];
-   $('window-focus').textContent=b.at?new Date(b.at).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})+' · '+b.samples+' checks · '+(b.samples-b.successes)+' failed':'No samples';
+   $('window-focus').textContent=b.at?new Date(b.at).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})+(b.mean==null?'':' · '+b.mean.toFixed(1)+' ms')+' · '+b.samples+' checks · '+(b.samples-b.successes)+' failed':'No samples';
  };
  $('window-start').textContent=analytics.window_hours+'h ago';
  for(const [i,b] of buckets.entries()){
@@ -117,16 +132,17 @@ async function refresh(){
      bar.innerHTML='<span class="bucket-ok"></span><span class="bucket-failed"></span>';
      chart.appendChild(bar);
    }
-   bar.setAttribute('aria-label',when(b.at)+': '+b.samples+' checks, '+(b.samples-b.successes)+' failed');
-   bar.firstElementChild.style.height=b.successes/maxBucket*100+'%';
-   bar.lastElementChild.style.height=(b.samples-b.successes)/maxBucket*100+'%';
-   bar.lastElementChild.style.minHeight=b.samples>b.successes?'4px':'0';
+   bar.setAttribute('aria-label',when(b.at)+(b.mean==null?'':', '+b.mean.toFixed(1)+' ms')+': '+b.samples+' checks, '+(b.samples-b.successes)+' failed');
+   bar.firstElementChild.hidden=b.mean===null;
+   bar.firstElementChild.style.top=(110-100*(b.mean??0)/peak)/1.2+'%';
+   bar.lastElementChild.hidden=!!b.samples&&b.samples===b.successes;
+   bar.lastElementChild.classList.toggle('missing',!b.samples);
    bar.onclick=bar.onfocus=bar.onmouseenter=()=>display(i);
  }
  const focused=Array.from(chart.children).findIndex(bar=>bar.matches(':focus,:hover'));
  display(focused<0?23:focused);
  chart.onmouseleave=()=>{if(!chart.contains(document.activeElement))display(23)};
- $('trend-window').textContent=analytics.window_hours*60/24+' minutes per column';
+ $('trend-window').textContent=analytics.window_hours*60/24+'-minute intervals';
  renderServices();renderIncidents();
  }catch(e){refreshError=(lastRefresh?'Refresh failed. Showing the last available data. ':'No data available. ')+e.message;
  message(refreshError,true);$('freshness').textContent=lastRefresh?'Last successful refresh: '+when(lastRefresh):'No live data yet';}finally{
