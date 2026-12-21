@@ -173,3 +173,9 @@ The existing `/api/summary` and CSV endpoints retain their 24-hour semantics.
 Latency averages/P95 exclude failed observations; missing samples are null.
 39 automated tests cover the backend, including window boundaries, failed latency
 population, empty buckets, retention, public restrictions and deployment settings.
+
+## Interactive interface
+
+Drag the globe horizontally or double-click to reset. Each pin opens a service with a zoomable ECharts latency plot. Three.js loads near the dashboard, with the original Canvas illustration as a fallback. Positions are illustrative.
+
+The opening scene uses GSAP ScrollTrigger with native scrolling. Rebuild the checked-in browser bundles from the repository root with `npm ci && npm run build:effects`. Source files live in `effects/`. [Library notices](pulsecheck/static/frontend-notices.txt)

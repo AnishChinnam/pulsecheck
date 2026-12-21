@@ -30,6 +30,19 @@ function drawNetwork(){
  }
 }
 drawNetwork();
+const assets=new URL(".",document.currentScript.src);
+const observer=new IntersectionObserver(entries=>{
+ if(!entries.some(e=>e.isIntersecting))return;
+ observer.disconnect();
+ import(new URL('planet.js',assets)).then(m=>m.planet(orbit)).catch(()=>drawNetwork());
+},{rootMargin:'200px'});
+observer.observe(orbit);
+let removeChart,chartRequest=0;
+$('monitor-dialog').addEventListener('close',()=>{
+ if($('monitor-dialog').open)return;
+ chartRequest++;
+ removeChart?.();removeChart=null;
+});
 function updateNetwork(monitors){
  const featured=monitors.slice(0,3);
  featured.forEach((m,i)=>{
@@ -121,6 +134,8 @@ async function refresh(){
  }
 }
 async function inspect(id){
+ const token=++chartRequest;
+ removeChart?.();removeChart=null;
  selectedMonitor=id;$('monitor-dialog').showModal();$('detail-title').textContent='Loading monitor…';$('detail-error').textContent='';
  for(const el of ['detail-url','detail-config','detail-chart','detail-history','detail-incidents'])$(el).innerHTML='';
  try{const r=await request('/api/monitors/'+id);if(selectedMonitor!==id)return;
@@ -128,6 +143,9 @@ async function inspect(id){
  $('detail-config').innerHTML=`<span>Expected HTTP <strong>${m.expected_status}</strong></span><span>Deadline <strong>${m.timeout_seconds}s</strong></span><span>Max attempts <strong>${m.attempts}</strong></span><span>State <strong>${escape(m.state)}</strong></span>`;
  $('detail-chart').innerHTML=chart([...r.checks].reverse());$('detail-history').innerHTML=r.checks.length?`<table><thead><tr><th>Checked</th><th>Result</th><th>HTTP</th><th>Latency</th><th>Attempts</th></tr></thead><tbody>${r.checks.map(c=>`<tr><td>${escape(when(c.checked_at))}</td><td><span class="state ${c.ok?'up':'down'}">${c.ok?'success':escape(c.error||'failed')}</span></td><td>${c.status_code??'—'}</td><td>${c.latency_ms} ms</td><td>${c.attempts_used}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No checks recorded.</p>';
  $('detail-incidents').innerHTML=incidentHTML(r.incidents);
+ if(r.checks.length)import(new URL('trends.js',assets)).then(({trends})=>{
+   if(token===chartRequest && $('monitor-dialog').open)removeChart=trends($('detail-chart'),[...r.checks].reverse());
+ }).catch(()=>{});
  }catch(e){$('detail-error').textContent=e.message;}
 }
 $('detail-close').onclick=()=>{selectedMonitor=null;$('monitor-dialog').close();};
