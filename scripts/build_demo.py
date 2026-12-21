@@ -43,7 +43,7 @@ def snapshots():
 def main():
     OUT.mkdir(exist_ok=True)
     states=list(snapshots())
-    for f in ("cover.js", "display.ttf", "display-OFL.txt", "entrance.js", "frontend-notices.txt", "planet.js", "trends.js", "style.css","studio.css","manrope.woff2","skyline.jpg","Manrope-LICENSE.txt"):
+    for f in ("cover.js", "display.ttf", "display-OFL.txt", "entrance.js", "frontend-notices.txt", "planet.js", "trends.js", "style.css","studio.css","manrope.woff2","plex.woff2","ibm-plex-sans-LICENSE.txt","skyline.jpg","Manrope-LICENSE.txt"):
         shutil.copyfile(SRC/f,OUT/f)
     html=(SRC/"index.html").read_text().replace('/static/','./').replace('href="/"','href="./"')
     html=html.replace('href="/docs"','href="https://pulsecheck-anish.onrender.com/"').replace('API docs','Live backend')
