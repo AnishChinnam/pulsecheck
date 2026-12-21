@@ -179,3 +179,7 @@ population, empty buckets, retention, public restrictions and deployment setting
 Drag the globe horizontally or double-click to reset. Each pin opens a service with a zoomable ECharts latency plot. Three.js loads near the dashboard, with the original Canvas illustration as a fallback. Positions are illustrative.
 
 The opening scene uses GSAP ScrollTrigger with native scrolling. Rebuild the checked-in browser bundles from the repository root with `npm ci && npm run build:effects`. Source files live in `effects/`. [Library notices](pulsecheck/static/frontend-notices.txt)
+
+### Latency anomalies
+
+Open Checkout in the [replay](https://anishchinnam.github.io/pulsecheck/) to see two injected spikes (amber diamonds). The outage control separately simulates HTTP failures. Monitor details and check history expose baseline_ms, threshold_ms and anomaly per reading. After ten successful readings the detector flags latency above the median of up to 30 prior successes plus the greater of 25 ms or four scaled median absolute deviations (1.4826 × MAD). Each response fetches 30 extra checks for warmup. Failed probes are excluded, so long outages can shorten that history. A null threshold means unscored. Sustained shifts eventually become the new baseline. Flags are diagnostic only and never trigger incident notifications.

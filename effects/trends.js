@@ -78,6 +78,14 @@ export function trends(el, samples) {
         data: samples.map((s) => (s.ok ? s.latency_ms : null)),
       },
       {
+        name: "Latency spike",
+        type: "scatter",
+        symbol: "diamond",
+        symbolSize: 13,
+        itemStyle: { color: "#f4af44" },
+        data: samples.map((s) => (s.anomaly ? s.latency_ms : null)),
+      },
+      {
         name: "Failure",
         type: "scatter",
         symbolSize: 9,

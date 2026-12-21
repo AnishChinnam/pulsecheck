@@ -140,10 +140,10 @@ async function inspect(id){
  for(const el of ['detail-url','detail-config','detail-chart','detail-history','detail-incidents'])$(el).innerHTML='';
  try{const r=await request('/api/monitors/'+id);if(selectedMonitor!==id)return;
  const m=r.monitor;$('detail-title').textContent=m.name;$('detail-url').textContent=m.url;
- $('detail-config').innerHTML=`<span>Expected HTTP <strong>${m.expected_status}</strong></span><span>Deadline <strong>${m.timeout_seconds}s</strong></span><span>Max attempts <strong>${m.attempts}</strong></span><span>State <strong>${escape(m.state)}</strong></span>`;
- $('detail-chart').innerHTML=chart([...r.checks].reverse());$('detail-history').innerHTML=r.checks.length?`<table><thead><tr><th>Checked</th><th>Result</th><th>HTTP</th><th>Latency</th><th>Attempts</th></tr></thead><tbody>${r.checks.map(c=>`<tr><td>${escape(when(c.checked_at))}</td><td><span class="state ${c.ok?'up':'down'}">${c.ok?'success':escape(c.error||'failed')}</span></td><td>${c.status_code??'—'}</td><td>${c.latency_ms} ms</td><td>${c.attempts_used}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No checks recorded.</p>';
+ $('detail-config').innerHTML=`<span>Expected HTTP <strong>${m.expected_status}</strong></span><span>Deadline <strong>${m.timeout_seconds}s</strong></span><span>Max attempts <strong>${m.attempts}</strong></span><span>State <strong>${escape(m.state)}</strong></span><span>Latency spikes <strong>${r.checks.filter(c=>c.anomaly).length}</strong></span>`;
+ $('detail-chart').innerHTML=chart([...r.checks].reverse());$('detail-history').innerHTML=r.checks.length?`<table><thead><tr><th>Checked</th><th>Result</th><th>HTTP</th><th>Latency</th><th>Attempts</th></tr></thead><tbody>${r.checks.map(c=>`<tr><td>${escape(when(c.checked_at))}</td><td><span class="state ${c.ok?'up':'down'}">${c.ok?'success':escape(c.error||'failed')}</span></td><td>${c.status_code??'—'}</td><td>${c.latency_ms} ms${c.anomaly?" · Spike (usual "+c.baseline_ms+" ms)":""}</td><td>${c.attempts_used}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No checks recorded.</p>';
  $('detail-incidents').innerHTML=incidentHTML(r.incidents);
- if(r.checks.length)import(new URL('trends.js',assets)).then(({trends})=>{
+ if(r.checks.length)import(new URL('trends.js?v=2',assets)).then(({trends})=>{
    if(token===chartRequest && $('monitor-dialog').open)removeChart=trends($('detail-chart'),[...r.checks].reverse());
  }).catch(()=>{});
  }catch(e){$('detail-error').textContent=e.message;}
