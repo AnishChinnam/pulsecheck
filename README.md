@@ -178,7 +178,7 @@ population, empty buckets, retention, public restrictions and deployment setting
 
 Drag the globe horizontally or double-click to reset. Each pin opens a service with a zoomable ECharts latency plot. Three.js loads near the dashboard, with the original Canvas illustration as a fallback. Positions are illustrative.
 
-The opening scene uses GSAP ScrollTrigger and Lenis for wheel input over the cover. Touch gestures and downstream tools keep native scrolling. Reduced motion skips the entrance effects. Rebuild the checked-in browser bundles from the repository root with `npm ci && npm run build:effects`. Source files live in `effects/`. [Library notices](pulsecheck/static/frontend-notices.txt)
+The opening scene uses finite Web Animations and native scrolling with no continuous JavaScript render loop. Reduced motion skips the entrance effects. Rebuild the checked-in browser bundles from the repository root with `npm ci && npm run build:effects`. Source files live in `effects/`. [Library notices](pulsecheck/static/frontend-notices.txt)
 
 ### Latency anomalies
 
