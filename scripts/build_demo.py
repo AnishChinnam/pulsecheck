@@ -28,7 +28,7 @@ def snapshots():
                         ok = stage != 1 or i != 2
                         app.state.store.record(ProbeResult(
                             i,(now-timedelta(minutes=age)).isoformat(),ok,
-                            base+(age*i)%23,200 if ok else 503,1,None if ok else "HTTP 503"))
+                            base+(age*i)%23+(170 if i==2 and age in (85,80) else 0),200 if ok else 503,1,None if ok else "HTTP 503"))
                 data={}
                 for url in urls:
                     response=client.get(url)

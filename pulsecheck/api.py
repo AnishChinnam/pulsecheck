@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import httpx
+from .anomalies import score, WINDOW
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -126,8 +127,8 @@ def create_app(db_path=None, settings=None, *, scheduler=True, demo=False, publi
         monitor = next((m for m in await asyncio.to_thread(store.monitors) if m['id'] == monitor_id), None)
         if monitor is None:
             raise HTTPException(404, "Monitor not found")
-        checks, incidents = await asyncio.gather(asyncio.to_thread(store.history, monitor_id, 120), asyncio.to_thread(store.incidents, 500))
-        return {"monitor":monitor,"checks":checks,"incidents":[i for i in incidents if i['monitor_id']==monitor_id]}
+        checks, incidents = await asyncio.gather(asyncio.to_thread(store.history, monitor_id, 120 + WINDOW), asyncio.to_thread(store.incidents, 500))
+        return {"monitor":monitor,"checks":score(checks)[:120],"incidents":[i for i in incidents if i['monitor_id']==monitor_id]}
 
     @app.post("/api/monitors", status_code=201)
     async def add_monitor(body: MonitorInput):
@@ -155,7 +156,7 @@ def create_app(db_path=None, settings=None, *, scheduler=True, demo=False, publi
     async def checks(monitor_id: int, limit: int = Query(100, ge=1, le=500)):
         if not any(m["id"] == monitor_id for m in await asyncio.to_thread(store.monitors)):
             raise HTTPException(404, "Monitor not found")
-        return await asyncio.to_thread(store.history, monitor_id, limit)
+        return score(await asyncio.to_thread(store.history, monitor_id, limit + WINDOW))[:limit]
 
     @app.post("/api/checks/run")
     async def run():
