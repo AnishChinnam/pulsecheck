@@ -1,4 +1,4 @@
 name,url,state,enabled,checks_24h,success_rate_24h,p95_ms,last_checked_at
-Application API,http://127.0.0.1:8081/demo/healthy,up,1,287,100.0,43.0,2026-12-21T00:26:00.414792+00:00
-Checkout service,http://127.0.0.1:8081/demo/checkout,up,1,287,98.95,76.0,2026-12-21T00:26:00.414792+00:00
-Search service,http://127.0.0.1:8081/demo/slow,up,1,287,100.0,107.0,2026-12-21T00:26:00.414792+00:00
+Application API,http://127.0.0.1:8081/demo/healthy,up,1,287,100.0,43.0,2026-12-21T00:34:28.453076+00:00
+Checkout service,http://127.0.0.1:8081/demo/checkout,up,1,287,98.95,76.0,2026-12-21T00:34:28.453076+00:00
+Search service,http://127.0.0.1:8081/demo/slow,up,1,287,100.0,107.0,2026-12-21T00:34:28.453076+00:00
