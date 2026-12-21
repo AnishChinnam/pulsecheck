@@ -110,10 +110,10 @@ body.light{--bg:#f6f9f9;--text:#082638;--muted:#47616a;--line:#ccdcde}
 #health-banner.unhealthy .pulse-dot{box-shadow:0 0 0 6px #ff806329}
 .shell .dashboard-tools{margin:24px 0 15px}
 .shell .soundings{
- --text:#edfffa;--muted:#a6c5ce;--line:#224357;--green:#62ebcd;
+
  display:grid;grid-template-columns:32% 1fr;align-items:center;color:var(--text);
- padding:clamp(20px,3vw,44px);gap:32px 4%;border-radius:14px;
- background:#041d30;font-variant-numeric:tabular-nums;margin-bottom:62px
+ padding:24px 0 0;gap:32px 4%;
+ font-variant-numeric:tabular-nums;margin-bottom:62px
 }
 .soundings .rate{grid-area:1/1}
 .rate span{color:var(--muted);font-size:16px}
@@ -126,14 +126,19 @@ body.light{--bg:#f6f9f9;--text:#082638;--muted:#47616a;--line:#ccdcde}
 .soundings #history{grid-area:1/2;background:none;border:none;padding:0;margin:0;min-width:0}
 .shell #history h2{font-size:20px}
 #history .section-title{margin:0 0 16px}
-#history .window-chart{height:92px;gap:4px}
-#history .bucket{background:#123347;padding:0;border:0;border-radius:0;transition:opacity .18s}
-#history .bucket .bucket-ok{mask-image:repeating-linear-gradient(to top,#000 0 3px,transparent 3px 5px)}
-#history .bucket-ok,#history .ok-key:before{background:#54dfc1}
-#history .bucket-failed{background:#ff877e}
-#history .window-chart:has(:hover) .bucket:not(:hover){opacity:.55}
+#history .wave{position:relative;height:120px;background:repeating-linear-gradient(to top,var(--line) 0 1px,transparent 1px 40px)}
+#response-line,#history #window-chart{position:absolute;inset:0;width:100%;height:100%;gap:0;background:none;color:var(--green)}
+#history #window-chart .bucket{position:relative;background:none;border:none;padding:0;outline-offset:1px;overflow:visible}
+#history .bucket > span:not([hidden]){position:absolute;left:50%;translate:-50% -50%;width:6px;height:6px;border-radius:50%;background:var(--green)}
+#history .bucket .bucket-failed:not([hidden]){background:var(--red);top:96%;width:8px;height:8px}
+#history .bucket .missing:not([hidden]){background:var(--muted);width:4px;height:4px}
+#history .bucket:is(:hover,:focus-visible):before{content:"";position:absolute;inset:0 50% 0 auto;border-left:1px dashed var(--muted)}
+#history .bucket:is(:hover,:focus-visible) span{scale:1.55}
+#history .key:before{border-radius:50%;width:7px;height:7px;background:var(--green)}
+#history .fail-key:before{background:var(--red)}
+#history .empty-key:before{background:var(--muted)}
 #history .axis,#history .caption{color:var(--muted);font-size:12px}
-#window-focus{color:#edfffa}
+#window-focus{color:var(--text);text-align:center}
 .shell #monitors{display:block;margin-top:24px}
 .shell #monitors .service-track{
  display:grid;grid-template-columns:25% minmax(0,1fr) 30%;align-items:center;
@@ -164,7 +169,7 @@ body.light{--bg:#f6f9f9;--text:#082638;--muted:#47616a;--line:#ccdcde}
  .shell .soundings .stats article{display:flex;flex-direction:column;align-items:start}
 }
 @media(max-width:740px){
- .shell .soundings{display:flex;flex-direction:column;align-items:stretch;gap:24px;margin-bottom:42px;padding:20px 16px}
+ .shell .soundings{display:flex;flex-direction:column;align-items:stretch;gap:24px;margin-bottom:42px;padding:20px 0}
  .soundings .rate{order:-2}
  .rate #success{font-size:52px}
  .soundings #history{order:-1}
@@ -187,6 +192,42 @@ body.light{--bg:#f6f9f9;--text:#082638;--muted:#47616a;--line:#ccdcde}
 }
 
 #history .bucket .bucket-failed{flex-shrink:0}
-#history .bucket:focus-visible{outline:2px solid white;outline-offset:2px}
+#history .bucket:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 #monitors .monitor-name:hover,#monitors .text-button:hover{text-decoration:underline;text-underline-offset:4px}
 #incidents .incident{background:transparent;border:none;border-top:1px solid var(--line);border-radius:0;padding:20px 0}
+
+@font-face{font-family:"IBM Plex Sans";src:url(plex.woff2) format("woff2");font-weight:100 700;font-display:swap}
+.shell main > :not(.intro),.shell main > :not(.intro) :is(button,select,input,h2,h3,span,strong,small,.metric,.url,.last-response,svg text),
+.shell #health-banner #overall-status,.shell .soundings .stats article span,.shell .rate #success,.shell #add h2{
+ font-family:"IBM Plex Sans",sans-serif
+}
+.shell main .section-title h2,.shell #health-banner #overall-status,.shell #add h2{font-weight:500;letter-spacing:-.035em}
+.shell .rate #success{font-weight:400;letter-spacing:-.065em}
+.shell .soundings .stats article strong,#monitors .metric,#monitors .monitor-name{font-weight:500}
+.shell main :is(select,input),.shell main .dashboard-tools .secondary,.shell main .bottom .secondary{
+ border:0;border-radius:0;border-bottom:1px solid var(--muted);background:transparent;
+ box-shadow:none;padding:9px 2px;font-size:14px;color:var(--text)
+}
+.shell main select option{background:var(--panel);color:var(--text)}
+.shell main :is(input,select):focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.shell main .state,.shell main .demo,.shell main #add{
+ background:none;padding:0;border:none;box-shadow:none;border-radius:0
+}
+.shell main .state{font-size:13px;font-weight:500;text-transform:capitalize;letter-spacing:0}
+.shell main .state:before{content:"";display:inline-block;width:7px;height:7px;background:currentColor;border-radius:50%;margin-right:6px;vertical-align:2px}
+.shell main .state.up{color:var(--green)}
+.shell main .state.down{color:var(--red)}
+body.light .shell main .state.degraded{color:#885300}
+#monitors .sample-strip{height:3px;gap:0}
+#monitors .sample.ok{background:var(--green);opacity:.38}
+#monitors .sample.failed{background:var(--red)}
+#monitors .url,#monitors .last-response,#monitors .metric small,#monitors .monitor-bottom{font-size:13px}
+@media(max-width:740px){
+ #history .key{margin-right:7px}
+ #history .axis{display:grid;grid-template-columns:auto 1fr auto}
+ #history .axis,#history .caption{font-size:11px}
+ .shell .soundings .stats article small{overflow-wrap:anywhere}
+}
+.shell main .soundings .stats{border-radius:0}
+.shell main #monitors .state,.shell main #incidents .state{background:transparent}
+#history .bucket span[hidden]{display:none}
