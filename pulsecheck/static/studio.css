@@ -65,7 +65,7 @@
 .shell .intro .orbit-copy{font-size:17px;line-height:1.5;max-width:350px;color:#b5d4dd;margin:14px 0 0}
 .shell .intro .jump-history{color:#8df2da;text-decoration:none;font-size:14px;padding:6px 0;border-bottom:1px solid #8df2da70}
 #orbit{position:absolute;width:54%;aspect-ratio:1;right:-1%;top:50%;translate:0 -50%;pointer-events:none}
-#orbit :is(canvas,svg,#pins){position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#orbit :where(canvas,svg,#pins){position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #orbit svg{fill:none;stroke:#ccffef;stroke-width:1.7;filter:drop-shadow(0 0 5px #59ffdc)}
 #orbit[data-count="0"] svg,#orbit[data-count="1"] svg,#orbit[data-count="2"] :is(#route-b,#route-c){display:none}
 #pins button{position:absolute;pointer-events:auto;left:27%;top:41.67%;translate:-12px -50%;max-width:37%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:18px;display:block;background:#021b2fe8;color:white;border:1px solid #8aaab280;box-shadow:0 5px 18px #00192755;font-size:13px;padding:8px 12px;--light:#b3c7cf}
