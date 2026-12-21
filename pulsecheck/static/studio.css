@@ -98,3 +98,95 @@
 #orbit:has([data-state=down]) .planet{filter:drop-shadow(0 0 25px #ff634942)}
 #orbit:has([data-state=down]) svg{stroke:#ff9a79}
 #detail-chart{min-width:0;margin:14px 0 24px;background:var(--bg);border-radius:10px;padding:8px}
+
+/* The interval plot and service traces share the globe's seawater palette. */
+body.light{--bg:#f6f9f9;--text:#082638;--muted:#47616a;--line:#ccdcde}
+.shell .replay-note{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin:20px 0 46px}
+.shell #health-banner{background:none;border:0;color:var(--text);padding:0;gap:14px;scroll-margin-top:32px}
+#health-banner #overall-status,.shell main .section-title h2,.shell #add h2{
+ font:700 clamp(26px,2.7vw,40px)/1.14 Manrope,sans-serif;letter-spacing:-.05em
+}
+#health-banner .pulse-dot{flex:none;width:11px;height:11px;box-shadow:0 0 0 6px #3bba951f;margin-left:6px}
+#health-banner.unhealthy .pulse-dot{box-shadow:0 0 0 6px #ff806329}
+.shell .dashboard-tools{margin:24px 0 15px}
+.shell .soundings{
+ --text:#edfffa;--muted:#a6c5ce;--line:#224357;--green:#62ebcd;
+ display:grid;grid-template-columns:32% 1fr;align-items:center;color:var(--text);
+ padding:clamp(20px,3vw,44px);gap:32px 4%;border-radius:14px;
+ background:#041d30;font-variant-numeric:tabular-nums;margin-bottom:62px
+}
+.soundings .rate{grid-area:1/1}
+.rate span{color:var(--muted);font-size:16px}
+.rate #success{display:block;font:600 clamp(38px,5.7vw,82px)/1.2 Manrope,sans-serif;letter-spacing:-.075em;color:var(--green)}
+.shell .soundings .stats{grid-area:2/1/3/3;display:flex;gap:3%;border:none;border-top:1px solid var(--line);padding:24px 0 0;margin:0;background:none}
+.shell .soundings .stats article{flex:1;background:none;border:none;padding:0;display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center}
+.soundings .stats article strong{grid-area:1/1/3/2;font-size:32px;margin:0;color:var(--text)}
+.soundings .stats article span{font:600 14px Manrope,sans-serif;color:var(--text);letter-spacing:0;text-transform:none}
+.soundings .stats article small{color:var(--muted)}
+.soundings #history{grid-area:1/2;background:none;border:none;padding:0;margin:0;min-width:0}
+.shell #history h2{font-size:20px}
+#history .section-title{margin:0 0 16px}
+#history .window-chart{height:92px;gap:4px}
+#history .bucket{background:#123347;padding:0;border:0;border-radius:0;transition:opacity .18s}
+#history .bucket .bucket-ok{mask-image:repeating-linear-gradient(to top,#000 0 3px,transparent 3px 5px)}
+#history .bucket-ok,#history .ok-key:before{background:#54dfc1}
+#history .bucket-failed{background:#ff877e}
+#history .window-chart:has(:hover) .bucket:not(:hover){opacity:.55}
+#history .axis,#history .caption{color:var(--muted);font-size:12px}
+#window-focus{color:#edfffa}
+.shell #monitors{display:block;margin-top:24px}
+.shell #monitors .service-track{
+ display:grid;grid-template-columns:25% minmax(0,1fr) 30%;align-items:center;
+ gap:8px 3%;border:0;border-top:1px solid var(--line);border-radius:0;
+ background:transparent;padding:24px 0;box-shadow:none;transition:background .2s
+}
+#monitors .monitor-top{grid-area:1/1;display:flex;align-items:center;justify-content:flex-start;gap:12px;flex-wrap:wrap}
+#monitors .monitor-name{font-size:clamp(16px,1.5vw,22px);letter-spacing:-.035em;line-height:1.3}
+#monitors .url{font-size:12px;overflow-wrap:anywhere}
+#monitors .metric-row{grid-area:1/3;margin:0}
+#monitors .metric{font-size:clamp(15px,1.55vw,24px);letter-spacing:-.04em}
+#monitors .metric small{letter-spacing:0;font-size:12px}
+#monitors .trace{grid-area:1/2/3/3;min-width:0}
+#monitors .sample-strip{margin:6px 3.6% 0;height:6px;gap:2px}
+#monitors .sample{border-radius:0}
+#monitors .monitor-bottom{grid-area:2/3;margin:0;flex-wrap:wrap;font-size:12px}
+#monitors .last-response{grid-area:2/1;font-size:11px;margin:0;color:var(--muted)}
+#monitors .sparkline text{fill:var(--muted);font-size:11px}
+.shell .bottom{margin-top:48px}
+#incidents .empty{background:transparent;padding:20px 0;border:0;border-top:1px solid var(--line);border-radius:0;font-size:14px;color:var(--muted)}
+.shell footer{line-height:1.7;padding-block:26px 46px;font-size:12px}
+.return-link{float:right;margin-left:24px;font-weight:700}
+@media(max-width:950px){
+ .shell #monitors .service-track{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #monitors .trace{grid-area:1/2/5/3}
+ #monitors .metric-row{grid-area:3/1;margin-block:12px}
+ #monitors .monitor-bottom{grid-area:4/1}
+ .shell .soundings .stats article{display:flex;flex-direction:column;align-items:start}
+}
+@media(max-width:740px){
+ .shell .soundings{display:flex;flex-direction:column;align-items:stretch;gap:24px;margin-bottom:42px;padding:20px 16px}
+ .soundings .rate{order:-2}
+ .rate #success{font-size:52px}
+ .soundings #history{order:-1}
+ .shell .soundings .stats{padding-top:16px;justify-content:space-between}
+ .shell .soundings .stats article{min-width:0}
+ .soundings .stats article span,.soundings .stats article small{font-size:11px}
+ .soundings .stats article strong{font-size:26px}
+ #history .window-chart{gap:2px}
+ #history .axis,#history .caption,#history #trend-window{font-size:10px}
+ #history .section-title{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap}
+ #history h2{font-size:17px}
+ .shell #health-banner{display:grid;grid-template-columns:auto 1fr}
+ #health-banner #freshness{grid-column:2}
+ .shell #monitors .service-track{display:flex;flex-direction:column;align-items:stretch;gap:14px}
+ #monitors .metric-row{margin:0}
+ #monitors .monitor-name,#monitors .metric{font-size:20px}
+ #monitors .monitor-top{justify-content:space-between}
+ .shell .bottom{margin-top:26px}
+ .return-link{display:block;float:none;margin:0 0 14px}
+}
+
+#history .bucket .bucket-failed{flex-shrink:0}
+#history .bucket:focus-visible{outline:2px solid white;outline-offset:2px}
+#monitors .monitor-name:hover,#monitors .text-button:hover{text-decoration:underline;text-underline-offset:4px}
+#incidents .incident{background:transparent;border:none;border-top:1px solid var(--line);border-radius:0;padding:20px 0}
