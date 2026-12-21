@@ -1,0 +1,15 @@
+{
+  "name": "pulsecheck-interface",
+  "private": true,
+  "dependencies": {
+    "echarts": "^6.1.0",
+    "gsap": "^3.15.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "scripts": {
+    "build:effects": "esbuild effects/entrance.js effects/planet.js effects/trends.js --bundle --minify --format=esm --target=es2022 --legal-comments=inline --outdir=pulsecheck/static"
+  }
+}

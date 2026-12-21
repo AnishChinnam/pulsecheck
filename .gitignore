@@ -9,3 +9,5 @@ artifacts/
 .DS_Store
 
 /site/
+
+/node_modules/
