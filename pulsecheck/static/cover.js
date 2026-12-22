@@ -56,8 +56,48 @@
     @media(prefers-reduced-motion:no-preference){.signal{animation:beacon 1.6s ease-in-out 3}@keyframes beacon{50%{opacity:.4;transform:scale(.7)}}}
     @media(max-width:750px){.title{white-space:normal;font-size:min(35vw,18svh);top:8%;line-height:.83}.title span{display:block}.photo,.front{top:calc(8% + min(46vw,24svh));left:70%}.signal{left:70%;top:calc(9.5% + min(46vw,24svh))}}
     
-   </style><section aria-label="PulseCheck"><div class="frame"><div class="photo"></div><div class="title">PulseCheck</div><div class="front"></div><div class="signal"></div></div>
-   <div class="beam"></div><div class="foot"><p>Track service health and inspect the checks behind each incident.</p><div class="actions"><button type="button">Open dashboard <span aria-hidden="true">↓</span></button><a class="shortcut" href="#history">Check history ↗</a></div></div></section>`;
+
+    .mast,.facts{position:absolute;left:5%;right:5%;display:flex;align-items:center;justify-content:space-between;z-index:5;font:500 clamp(13px,1.05vw,17px)/1.2 system-ui,sans-serif;letter-spacing:-.018em}
+    .mast{top:max(1.6%,env(safe-area-inset-top))}
+    .mast span,.mast a{display:inline-flex;align-items:center;gap:10px}
+    .mast a{color:inherit;text-decoration:none;min-height:42px}
+    .mast svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+    .mast a svg{width:17px;height:17px}
+    .facts{bottom:max(3%,env(safe-area-inset-bottom));padding-top:clamp(12px,2svh,24px);border-top:1px solid color-mix(in srgb,currentColor 32%,transparent)}
+    .facts span{display:inline-flex;gap:10px;align-items:center}
+    .facts svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+    .foot{bottom:12%;gap:20px}
+    .foot p{font:500 clamp(22px,2.5vw,50px)/1.09 system-ui,sans-serif;letter-spacing:-.045em;max-width:26ch;text-wrap:balance}
+    .foot button{border-radius:9px;position:relative;overflow:hidden;padding:17px 23px}
+    .foot button:before{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 20%,#fff7,transparent 75%);transform:translateX(-110%)}
+    .foot .shortcut{font-size:15px}
+    :is(a,button):focus-visible{outline:3px solid #fff;outline-offset:5px}
+    section:after{content:"";position:absolute;inset:49% 0 0;background:linear-gradient(transparent,#021727 84%);pointer-events:none}
+    @media(prefers-reduced-motion:no-preference){
+      .mast{animation:rise .65s ease-out backwards}
+      .facts span{animation:rise .7s .38s cubic-bezier(.2,.75,.2,1) backwards}
+      .facts span:nth-child(2){animation-delay:.48s}
+      .facts span:nth-child(3){animation-delay:.58s}
+      .foot button:hover:before,.foot button:focus-visible:before{transform:translateX(110%);transition:transform .62s}
+      .mast a svg{transition:transform .2s}
+      .mast a:hover svg{transform:translate(2px,-2px)}
+    }
+    @media(max-width:820px){
+      .mast{top:max(6px,env(safe-area-inset-top));font-size:13px}
+      .mast svg{width:21px}
+      .foot{bottom:13%;gap:15px}
+      .foot p{font-size:clamp(20px,5.6vw,27px);max-width:27ch}
+      .facts{font-size:clamp(11px,3.1vw,14px);gap:10px;text-align:center;align-items:start}
+      .facts span{flex:1;flex-direction:column;gap:5px;text-wrap:balance}
+      .facts svg{width:16px;height:16px}
+      .foot button{padding:14px 15px;font-size:14px}
+      .foot .shortcut{font-size:13px}
+    }
+    @media(max-height:700px) and (max-width:820px){.facts svg{display:none}.facts{padding-top:9px}.foot p{font-size:18px}.foot{gap:10px}}
+    @media(max-height:570px){.facts{display:none}.foot{bottom:5%}.mast{top:0}.foot p{font-size:18px}}
+    @media(max-width:360px){.foot button{padding:13px 10px;font-size:13px}.actions{gap:10px}}
+@media(min-width:751px){.title{top:7%;font-size:min(20vw,36svh)}}</style><section aria-label="PulseCheck"><div class="frame"><div class="photo"></div><div class="title" role="heading" aria-level="1">PulseCheck</div><div class="front"></div><div class="signal"></div></div>
+   <div class="mast"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 13h5l4-10 4 18 4-12 2 4h3"/></svg>Service monitoring</span><a href="https://github.com/AnishChinnam/pulsecheck" target="_blank" rel="noopener">Source code<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div><div class="beam"></div><div class="foot"><p>Simulate an outage. Watch checkout recover.</p><div class="actions"><button type="button">Open dashboard <span aria-hidden="true">↓</span></button><a class="shortcut" href="#history">Check history ↗</a></div></div><div class="facts"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h18v7H3zm0 11h18v7H3zM6 6.5h1M6 17.5h1"/></svg>3 demo services</span><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 13h5l4-10 4 18 4-12 2 4h3"/></svg>5-minute intervals</span><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6m2-3v5l3 2"/></svg>24-hour replay</span></div></section>`;
    const button=root.querySelector('button');
    const go=()=>{
     const target=document.querySelector(this.getAttribute('target')||'.shell');
