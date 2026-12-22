@@ -1,13 +1,13 @@
 # Portfolio availability study
 
-Started 2026-12-19 UTC · In progress · 212 of 2,880 scheduled intervals elapsed.
+Started 2026-12-19 UTC · In progress · 289 of 2,880 scheduled intervals elapsed.
 
 | Public page | Passed / observed | Observed success | Missing intervals | p95 successful load |
 | --- | ---: | ---: | ---: | ---: |
-| [atlas](https://anishchinnam.github.io/atlas/workspace/) | 44 / 44 | 100.00% | 168 | 474 ms |
-| [rowforge](https://anishchinnam.github.io/rowforge/) | 44 / 44 | 100.00% | 168 | 423 ms |
-| [pulsecheck](https://anishchinnam.github.io/pulsecheck/) | 44 / 44 | 100.00% | 168 | 550 ms |
-| [chess-weakness-finder](https://anishchinnam.github.io/chess-weakness-finder/) | 44 / 44 | 100.00% | 168 | 574 ms |
+| [atlas](https://anishchinnam.github.io/atlas/workspace/) | 57 / 57 | 100.00% | 232 | 726 ms |
+| [rowforge](https://anishchinnam.github.io/rowforge/) | 57 / 57 | 100.00% | 232 | 724 ms |
+| [pulsecheck](https://anishchinnam.github.io/pulsecheck/) | 57 / 57 | 100.00% | 232 | 729 ms |
+| [chess-weakness-finder](https://anishchinnam.github.io/chess-weakness-finder/) | 57 / 57 | 100.00% | 232 | 726 ms |
 
 One client requests each GitHub Pages homepage every 15 minutes for 30 days. Success requires HTTP 200 and the expected page component in the response. Timing includes the network and reading HTML. JavaScript, assets and backend health are outside this test.
 
