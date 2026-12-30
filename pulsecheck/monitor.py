@@ -1,3 +1,4 @@
+import os
 import asyncio
 import logging
 import time
@@ -78,9 +79,20 @@ class MonitorService:
 
             async def check(monitor):
                 async with semaphore:
-                    result = await self.probe(monitor)
+                    if os.getenv("PULSE_QUEUE_DSN"):
+                        from .distributed import dispatch
+                        result=await asyncio.to_thread(dispatch,monitor)
+                    else:
+                        result = await self.probe(monitor)
                 transition = await asyncio.to_thread(self.store.record, result, self.settings.failure_threshold, self.settings.recovery_threshold)
                 log.info("check monitor=%s ok=%s state=%s attempts=%s", monitor["id"], result.ok, transition["state"], result.attempts_used)
+                url=os.getenv("PULSE_ALERT_WEBHOOK","")
+                if url.startswith("https://") and monitor["state"]!=transition["state"] and "down" in (monitor["state"],transition["state"]):
+                    try:
+                        async with httpx.AsyncClient(trust_env=False,timeout=3) as alerts:
+                            r=await alerts.post(url,json={"monitor_id":monitor["id"],"state":transition["state"],"at":result.checked_at})
+                            r.raise_for_status()
+                    except httpx.HTTPError:log.warning("Alert delivery failed for monitor %s",monitor["id"])
                 return transition
 
             results = await asyncio.gather(*(check(m) for m in monitors), return_exceptions=True)

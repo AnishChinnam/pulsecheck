@@ -1,5 +1,12 @@
 # PulseCheck
 
+[Watch the short walkthrough](docs/walkthrough.mp4)
+
+```mermaid
+flowchart LR
+    Scheduler --> PostgreSQL --> Workers --> SQLite --> Atlas
+```
+
 [Live 30-day availability study](docs/availability.md)
 
 [Load test and monitoring setup](ops/README.md) · [Watch the demo](docs/demo.gif)
@@ -183,3 +190,11 @@ The opening scene uses finite Web Animations and native scrolling with no contin
 ### Latency anomalies
 
 Open Checkout in the [replay](https://anishchinnam.github.io/pulsecheck/) to see two injected spikes (amber diamonds). The outage control separately simulates HTTP failures. Monitor details and check history expose baseline_ms, threshold_ms and anomaly per reading. After ten successful readings the detector flags latency above the median of up to 30 prior successes plus the greater of 25 ms or four scaled median absolute deviations (1.4826 × MAD). Each response fetches 30 extra checks for warmup. Failed probes are excluded, so long outages can shorten that history. A null threshold means unscored. Sustained shifts eventually become the new baseline. Flags are diagnostic only and never trigger incident notifications.
+
+### Optional distributed probes
+
+Install requirements-extra.txt. Set PULSE_QUEUE_DSN for the PostgreSQL queue and optionally PULSE_REDIS for worker wakeups. Run one scheduler and one or more `python -m pulsecheck.distributed` workers with the same configuration and explicit PULSECHECK_ALLOWED_HOSTS. Loopback resolves on each worker. Use only trusted internal probes. The validating worker enforces the destination allowlist. Expired lease owners cannot publish a result. SQLite remains the single scheduler’s incident store. Redis carries wakeups only.
+
+PULSE_ALERT_WEBHOOK opts into HTTPS POST notifications on outage and recovery transitions. They contain the monitor ID, state and timestamp. Delivery is best-effort. Atlas can scan open incidents with ATLAS_PULSE_DB pointing at the scheduler database.
+
+[Comparison](docs/ml-comparison.json) uses a seeded synthetic stream with 18 spikes. MAD caught 15 and Isolation Forest caught 11 with zero false alarms each. Run `python -m pulsecheck.compare` to reproduce or pass a path to a JSON array of chronological latencies to compare decisions. The statistical default stays active.

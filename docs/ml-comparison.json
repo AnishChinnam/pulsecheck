@@ -1,0 +1,12 @@
+{
+  "mad": {
+    "tp": 15,
+    "fp": 0,
+    "positives": 18
+  },
+  "isolation_forest": {
+    "tp": 11,
+    "fp": 0,
+    "positives": 18
+  }
+}
