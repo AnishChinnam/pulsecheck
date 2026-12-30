@@ -119,3 +119,18 @@ def test_changed_allowlist_blocks_a_persisted_target_without_network(tmp_path):
         assert store.history(1)[0]["error"] == "TargetNotAllowed"
         assert store.history(1)[0]["attempts_used"] == 0
     asyncio.run(scenario())
+
+def test_notify_only_on_outage_and_recovery(tmp_path,monkeypatch):
+    async def scenario():
+        calls=[]
+        async def notify(self,url,**kwargs):
+            calls.append(kwargs['json']['state'])
+            return httpx.Response(204,request=httpx.Request('POST',url))
+        monkeypatch.setenv('PULSE_ALERT_WEBHOOK','https://example.invalid/alert')
+        monkeypatch.setattr(httpx.AsyncClient,'post',notify)
+        results=iter([500,500,500,200,200,200])
+        async with httpx.AsyncClient(transport=httpx.MockTransport(lambda req:httpx.Response(next(results)))) as client:
+            service=MonitorService(make_store(tmp_path,attempts=1),client,Settings())
+            for i in range(6):await service.run_once()
+        assert calls==['down','up']
+    asyncio.run(scenario())
