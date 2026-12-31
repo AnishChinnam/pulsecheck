@@ -96,7 +96,11 @@
     @media(max-height:700px) and (max-width:820px){.facts svg{display:none}.facts{padding-top:9px}.foot p{font-size:18px}.foot{gap:10px}}
     @media(max-height:570px){.facts{display:none}.foot{bottom:5%}.mast{top:0}.foot p{font-size:18px}}
     @media(max-width:360px){.foot button{padding:13px 10px;font-size:13px}.actions{gap:10px}}
-@media(min-width:751px){.title{top:7%;font-size:min(20vw,36svh)}}</style><section aria-label="PulseCheck"><div class="frame"><div class="photo"></div><div class="title" role="heading" aria-level="1">PulseCheck</div><div class="front"></div><div class="signal"></div></div>
+@media(min-width:751px){.title{top:7%;font-size:min(20vw,36svh)}}@media(prefers-reduced-motion:no-preference){
+    .actions button{transition:translate 140ms ease-out,scale 160ms ease-out,background-color 160ms}
+    .actions button:active{scale:.97;transition-duration:100ms}
+   }
+   </style><section aria-label="PulseCheck"><div class="frame"><div class="photo"></div><div class="title" role="heading" aria-level="1">PulseCheck</div><div class="front"></div><div class="signal"></div></div>
    <div class="mast"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 13h5l4-10 4 18 4-12 2 4h3"/></svg>Service monitoring</span><a href="https://github.com/AnishChinnam/pulsecheck" target="_blank" rel="noopener">Source code<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div><div class="beam"></div><div class="foot"><p>Simulate an outage. Watch checkout recover.</p><div class="actions"><button type="button">Open dashboard <span aria-hidden="true">↓</span></button><a class="shortcut" href="#history">Check history ↗</a></div></div><div class="facts"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h18v7H3zm0 11h18v7H3zM6 6.5h1M6 17.5h1"/></svg>3 demo services</span><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 13h5l4-10 4 18 4-12 2 4h3"/></svg>5-minute intervals</span><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6m2-3v5l3 2"/></svg>24-hour replay</span></div></section>`;
    const button=root.querySelector('button');
    const go=()=>{
