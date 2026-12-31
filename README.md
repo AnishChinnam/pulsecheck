@@ -198,3 +198,11 @@ Install requirements-extra.txt. Set PULSE_QUEUE_DSN for the PostgreSQL queue and
 PULSE_ALERT_WEBHOOK opts into HTTPS POST notifications on outage and recovery transitions. They contain the monitor ID, state and timestamp. Delivery is best-effort. Atlas can scan open incidents with ATLAS_PULSE_DB pointing at the scheduler database.
 
 [Comparison](docs/ml-comparison.json) uses a seeded synthetic stream with 18 spikes. MAD caught 15 and Isolation Forest caught 11 with zero false alarms each. Run `python -m pulsecheck.compare` to reproduce or pass a path to a JSON array of chronological latencies to compare decisions. The statistical default stays active.
+
+### Private service activity
+
+Set PULSE_INGEST_KEY and PULSE_READ_KEY to separate random secrets before startup. Leave both unset to disable collection. Public demo mode never enables the receiver. Open /static/activity.html, enter the read key and choose Watch live. Search by service, event name, trace ID, error or slow. Select a trace to follow its events. The rolling p95 uses the displayed spans only. The replay on GitHub Pages remains synthetic.
+
+The receiver accepts a bounded subset of OpenTelemetry HTTP JSON with bearer authentication. POST /v1/traces accepts resourceSpans with service.name, scopeSpans, operation names, lower-case hex trace and span IDs, nanosecond times and numeric status codes. POST /v1/logs accepts resourceLogs with scopeLogs and trace-linked logRecords, eventName and timeUnixNano. Severity 17 or above signals error. Only short structured identifiers are accepted for names. Log bodies and unrelated attributes are discarded. Keep names free of user data. Limits are 128 records and 256 KiB per request. This is not a general protobuf collector.
+
+GET /api/activity?q=atlas returns the latest 100 matches in ascending order. Add live=true for server-sent events, or after for a sequence cursor. The database retains at most 10,000 events and deduplicates trace/span pairs. Latency detection compares successful spans with up to 30 recent observations for the same operation. For incident correlation, name the monitor atlas or rowforge. Matching uses the event start time and recorded incident windows at ingestion, without inferring causality. Use the local launcher in the Atlas repo to run all three apps together.

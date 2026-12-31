@@ -80,7 +80,7 @@
  #pins button{transition:transform .23s}
  #orbit canvas{animation:orbit-in 1.35s cubic-bezier(.22,.68,.2,1)}
  @keyframes orbit-in{from{transform:rotate(-26deg) scale(.82);opacity:.2}}
- #orbit svg path{stroke-dasharray:6 8;animation:route-flow 4s linear 2}
+ #orbit svg path{stroke-dasharray:6 8;animation:route-flow 4s linear infinite}
  @keyframes route-flow{to{stroke-dashoffset:-140}}
 }
 @media(max-width:900px){

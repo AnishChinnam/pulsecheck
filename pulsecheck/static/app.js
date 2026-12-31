@@ -92,6 +92,11 @@ async function refresh(){
  if(refreshError && $('message').textContent===refreshError)message('');
  refreshError='';
  [report,incidents,analytics]=values;lastRefresh=Date.now();down=report.demo_down;
+ if(report.activity_enabled&&!$('activity-link')){
+   const link=document.createElement('a');
+   link.id='activity-link';link.href='/static/activity.html';link.textContent='Service activity ↗';
+   link.className='return-link';document.querySelector('footer').prepend(link);
+ }
  $('demo').classList.toggle('hidden',!report.demo);$('public-note').classList.toggle('hidden',!report.public_demo);$('add').classList.toggle('hidden',report.public_demo);document.querySelector('.bottom').classList.toggle('full-width',report.public_demo);
  $('demo-title').textContent=report.public_demo?'Try the incident workflow':'Local demo environment';$('outage').textContent=down?'Restore checkout service':'Simulate checkout outage';
  const enabled=report.monitors.filter(m=>m.enabled),unhealthy=enabled.filter(m=>['down','degraded'].includes(m.state)),pending=enabled.filter(m=>m.state==='pending');

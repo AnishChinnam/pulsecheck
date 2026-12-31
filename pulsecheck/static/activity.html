@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Service activity · PulseCheck</title>
+<style>
+@font-face{font-family:Plex;src:url(plex.woff2)}*{box-sizing:border-box}body{background:#081722;color:#eff7fa;font:16px/1.55 Plex,system-ui;margin:5vh auto;padding:0 5vw;max-width:1280px}
+a,button{color:#6ae5d9}h1{font:500 clamp(34px,6vw,76px)/1.1 Georgia;margin:48px 0 12px}p,th{color:#a9c7d1}form{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0}input,button{background:none;border:1px solid #416172;padding:11px 16px;border-radius:6px;font:inherit}input{color:inherit;min-width:0;flex:1 1 200px}button{cursor:pointer}button:hover{background:#123044}div{overflow:auto}table{width:100%;text-align:left;white-space:nowrap;border-collapse:collapse}td,th{padding:12px;border-bottom:1px solid #244050;font-weight:400}td:nth-child(3){color:#92ede1}td button{border:0;padding:0;font:14px monospace}tr[data-alert=true] td{color:#ffb496}
+</style>
+<a href="/">← PulseCheck</a><h1>Service activity</h1><p>Search by service, operation, error or trace. Select a trace ID to follow its events.</p>
+<form><input id="key" type="password" required placeholder="Read key" aria-label="Read key" autocomplete="off"><input id="term" placeholder="Filter events" maxlength="80" aria-label="Filter events"><button>Watch live</button><button type="button" id="pause">Pause</button></form>
+<p id="summary" role="status">Waiting for a private connection</p>
+<div><table><thead><tr><th>Local time</th><th>Service</th><th>Operation</th><th>Duration</th><th>Result</th><th>Trace</th><th>Incident</th></tr></thead><tbody></tbody></table></div>
+<script src="activity.js"></script></html>

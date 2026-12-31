@@ -35,6 +35,7 @@ def create_app(db_path=None, settings=None, *, scheduler=True, demo=False, publi
     @asynccontextmanager
     async def lifespan(app):
         await asyncio.to_thread(store.initialize)
+        if init_activity: await asyncio.to_thread(init_activity)
         if demo and not await asyncio.to_thread(store.monitors):
             for name, route in [("Application API", "healthy"), ("Checkout service", "checkout"), ("Search service", "slow")]:
                 await asyncio.to_thread(store.add, MonitorInput(name=name, url=f"{base_url}/demo/{route}"))
@@ -63,6 +64,10 @@ def create_app(db_path=None, settings=None, *, scheduler=True, demo=False, publi
                         await cleanup
 
     app = FastAPI(title="PulseCheck", version="0.1.0", lifespan=lifespan)
+    init_activity=None
+    if not public_demo and os.getenv("PULSE_INGEST_KEY") and os.getenv("PULSE_READ_KEY"):
+        from .telemetry import install
+        init_activity=install(app,store,os.environ["PULSE_INGEST_KEY"],os.environ["PULSE_READ_KEY"])
     app.state.demo_down = False
     app.state.last_public_action = {}
     app.state.store = store
@@ -114,7 +119,7 @@ def create_app(db_path=None, settings=None, *, scheduler=True, demo=False, publi
     @app.get("/api/summary")
     async def summary():
         result = await asyncio.to_thread(store.summary)
-        return {**result, "demo": demo, "public_demo": public_demo, "demo_down": app.state.demo_down if demo else None,
+        return {**result, "activity_enabled": bool(init_activity), "demo": demo, "public_demo": public_demo, "demo_down": app.state.demo_down if demo else None,
                 "interval_seconds": settings.interval_seconds, "failure_threshold": settings.failure_threshold,
                 "recovery_threshold": settings.recovery_threshold}
 
