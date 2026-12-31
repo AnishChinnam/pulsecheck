@@ -53,7 +53,7 @@
     .title{font-size:min(21.6vw,39svh);top:5%;text-transform:uppercase;letter-spacing:-.03em}
     .front{mask-image:linear-gradient(90deg,transparent 58%,black 68%,black 71%,transparent 80%)}
     .signal{position:absolute;left:67%;top:25.4%;width:10px;height:10px;translate:-50% -50%;border-radius:50%;background:#bdfff3;box-shadow:0 0 15px 6px #00ffdf,0 0 62px 25px #00ffd955}
-    @media(prefers-reduced-motion:no-preference){.signal{animation:beacon 1.6s ease-in-out 3}@keyframes beacon{50%{opacity:.4;transform:scale(.7)}}}
+    @media(prefers-reduced-motion:no-preference){.signal{animation:beacon 1.6s ease-in-out infinite}@keyframes beacon{50%{opacity:.4;transform:scale(.7)}}}
     @media(max-width:750px){.title{white-space:normal;font-size:min(35vw,18svh);top:8%;line-height:.83}.title span{display:block}.photo,.front{top:calc(8% + min(46vw,24svh));left:70%}.signal{left:70%;top:calc(9.5% + min(46vw,24svh))}}
     
 
