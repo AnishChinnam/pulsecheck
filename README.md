@@ -1,5 +1,9 @@
 # PulseCheck
 
+[![Tests](https://github.com/AnishChinnam/pulsecheck/actions/workflows/tests.yml/badge.svg)](https://github.com/AnishChinnam/pulsecheck/actions/workflows/tests.yml)
+
+**PulseCheck is a FastAPI monitor that turns failed HTTP checks into a persistent incident timeline.** In a local load test (16 threads, 1,000 reads, FastAPI TestClient with SQLite), p95 latency was 73.2 ms. The test excludes network transit. Details are in [ops/README.md](ops/README.md).
+
 [Watch the short walkthrough](docs/walkthrough.mp4)
 
 ```mermaid
