@@ -4,6 +4,8 @@
 
 **PulseCheck is a FastAPI monitor that turns failed HTTP checks into a persistent incident timeline.** In a local load test (16 threads, 1,000 reads, FastAPI TestClient with SQLite), p95 latency was 73.2 ms. The test excludes network transit. Details are in [ops/README.md](ops/README.md).
 
+The browser replay starts fresh on reload. The live backend can take a minute to wake and may show little history after a restart.
+
 [Watch the short walkthrough](docs/walkthrough.mp4)
 
 ```mermaid
