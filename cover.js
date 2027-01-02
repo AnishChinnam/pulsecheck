@@ -100,8 +100,20 @@
     .actions button{transition:translate 140ms ease-out,scale 160ms ease-out,background-color 160ms}
     .actions button:active{scale:.97;transition-duration:100ms}
    }
-   </style><section aria-label="PulseCheck"><div class="frame"><div class="photo"></div><div class="title" role="heading" aria-level="1">PulseCheck</div><div class="front"></div><div class="signal"></div></div>
-   <div class="mast"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 13h5l4-10 4 18 4-12 2 4h3"/></svg>Service monitoring</span><a href="https://github.com/AnishChinnam/pulsecheck" target="_blank" rel="noopener">Source code<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div><div class="beam"></div><div class="foot"><p>Simulate an outage. Watch checkout recover.</p><div class="actions"><button type="button">Open dashboard <span aria-hidden="true">↓</span></button><a class="shortcut" href="#history">Check history ↗</a></div></div><div class="facts"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h18v7H3zm0 11h18v7H3zM6 6.5h1M6 17.5h1"/></svg>3 demo services</span><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 13h5l4-10 4 18 4-12 2 4h3"/></svg>5-minute intervals</span><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6m2-3v5l3 2"/></svg>24-hour replay</span></div></section>`;
+    .sweep{position:absolute;inset:56% 0 auto;width:100%;height:16%;pointer-events:none;color:#92ffef;opacity:.88}
+    .sweep path{fill:none;stroke:currentColor;stroke-width:1.6;vector-effect:non-scaling-stroke}
+    .facts:before{content:"";position:absolute;inset:-1px 0 auto;height:2px;background:linear-gradient(90deg,#79ffe1,transparent);transform-origin:left}
+    @media(prefers-reduced-motion:no-preference){
+      .beam{display:none}
+      .sweep path{stroke-dasharray:1;animation:scan 1.65s .18s ease-in-out backwards}
+      .facts:before{animation:readout 1.65s .18s ease-in-out backwards}
+      @keyframes scan{from{stroke-dashoffset:1}}
+      @keyframes readout{from{scale:0 1}}
+    }
+    @media(max-width:820px){.sweep{top:51%;height:12%}}
+    @media(max-height:600px){.sweep{display:none}}
+</style><section aria-label="PulseCheck"><div class="frame"><div class="photo"></div><div class="title" role="heading" aria-level="1">PulseCheck</div><div class="front"></div><div class="signal"></div></div>
+   <div class="mast"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 13h5l4-10 4 18 4-12 2 4h3"/></svg>Service monitoring</span><a href="https://github.com/AnishChinnam/pulsecheck" target="_blank" rel="noopener">Source code<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div><div class="beam"></div><div class="foot"><p>Simulate an outage. Watch checkout recover.</p><div class="actions"><button type="button">Open dashboard <span aria-hidden="true">↓</span></button><a class="shortcut" href="#history">Check history ↗</a></div></div><div class="facts"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h18v7H3zm0 11h18v7H3zM6 6.5h1M6 17.5h1"/></svg>3 demo services</span><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 13h5l4-10 4 18 4-12 2 4h3"/></svg>5-minute intervals</span><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6m2-3v5l3 2"/></svg>24-hour replay</span></div><svg aria-hidden="true" class="sweep" viewBox="0 0 1200 120" preserveAspectRatio="none"><path pathLength="1" d="M0 68H175l9 -5 10 5h66l8 -10 8 10h384l19 -3 9 -10 12 13h33l12 -27 17 66 22 -99 17 73 13 -26 12 13h36l12 -6 14 6H1200"/></svg></section>`;
    const button=root.querySelector('button');
    const go=()=>{
     const target=document.querySelector(this.getAttribute('target')||'.shell');
