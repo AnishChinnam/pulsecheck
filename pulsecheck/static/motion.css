@@ -80,3 +80,20 @@ html:has(:focus-visible) { scroll-behavior: auto; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto !important; }
 }
+
+/* Tie each scene to its own viewport entry, including newly rendered results. */
+@supports (animation-timeline: view()) and (animation-range: entry 0% cover 25%) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :where(.shell main h1, .section-title, .stats article, .wave, .monitor-list .monitor, .monitor-list .monitor:nth-child(even)):not(:focus-within) {
+      animation: scene-arrival auto linear backwards;
+      animation-timeline: view(block);
+      animation-range: entry 0% cover 25%;
+    }
+    :where(.wave, .monitor-list .monitor) { --scene-offset: -14px 22px; }
+    :where(.monitor-list .monitor:nth-child(even)) { --scene-offset: 14px 22px; }
+    @keyframes scene-arrival {
+      from { opacity: .42; translate: var(--scene-offset, 0 26px); }
+      to { opacity: 1; translate: 0 0; }
+    }
+  }
+}
