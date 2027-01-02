@@ -87,3 +87,30 @@ def test_pause_retains_history_and_excludes_monitor_from_checks(store):
     assert store.monitors(True) == []
     assert len(store.history(1)) == 1
     assert store.set_enabled(99, True) is None
+
+
+def test_writer_resumes_after_brief_sqlite_lock(tmp_path):
+    import sqlite3
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+    from pulsecheck.store import Store
+    from pulsecheck.models import MonitorInput
+
+    path = tmp_path / "locked.db"
+    store = Store(path)
+    store.initialize()
+    started = threading.Event()
+
+    def write():
+        started.set()
+        store.add(MonitorInput(name="Probe", url="http://localhost"))
+
+    with ThreadPoolExecutor(1) as pool, sqlite3.connect(path) as lock:
+        lock.execute("BEGIN IMMEDIATE")
+        future = pool.submit(write)
+        assert started.wait(2)
+        with pytest.raises(TimeoutError):
+            future.result(timeout=0.1)
+        lock.rollback()
+        future.result(timeout=3)
+        assert lock.execute("SELECT count(*) FROM monitors").fetchone()[0] == 1

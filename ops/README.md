@@ -6,4 +6,4 @@ Prometheus reads aggregate gauges every 15 seconds. No URLs or monitor names app
 
 ## API load test
 
-Run `python -m scripts.traffic`. A local run with 16 threads completed 1,000 reads split evenly between summary and metrics at 250.5 reads/s. Median latency was 63.3 ms and p95 was 73.2 ms. The test uses FastAPI TestClient with ten seeded monitors and mocked upstream successes. It includes SQLite queries and excludes network transit. The Compose stack requires separate runtime validation.
+Run `python -m scripts.traffic`. One local run on an Intel Core i9-9880H (2.30 GHz, 16 GiB RAM) measured 308.2 reads/s, p50 47.9 ms and p95 82.1 ms. Sixteen client threads issued 1,000 reads split evenly between summary and metrics. One Uvicorn server thread served HTTP on 127.0.0.1 with ten SQLite monitors and mocked upstream probes. This includes loopback TCP and HTTP overhead, without external network transit. It does not measure deployed latency.

@@ -2,7 +2,15 @@
 
 [![Tests](https://github.com/AnishChinnam/pulsecheck/actions/workflows/tests.yml/badge.svg)](https://github.com/AnishChinnam/pulsecheck/actions/workflows/tests.yml)
 
-**PulseCheck is a FastAPI monitor that turns failed HTTP checks into a persistent incident timeline.** In a local load test (16 threads, 1,000 reads, FastAPI TestClient with SQLite), p95 latency was 73.2 ms. The test excludes network transit. Details are in [ops/README.md](ops/README.md).
+**PulseCheck is a FastAPI monitor that turns failed HTTP checks into a persistent incident timeline.**
+
+**Demo only.** The replay illustrates synthetic incidents. It does not measure production uptime.
+
+A [local Uvicorn run](ops/README.md) measured 82.1 ms p95 over 1,000 HTTP reads on loopback, including SQLite and local TCP overhead.
+
+- [Locked SQLite writer](tests/test_store.py) waits during a brief write lock and commits once after release. A sustained lock can exceed the ten-second database timeout.
+- [Probe timeout](tests/test_monitor.py) records a failed sample and supports retry.
+- [Paused monitor](tests/test_api.py) is skipped on the next check and retains its history.
 
 The browser replay starts fresh on reload. The live backend can take a minute to wake and may show little history after a restart.
 
