@@ -19,9 +19,9 @@
     .actions{display:flex;align-items:center;gap:clamp(14px,2vw,36px)}
     .shortcut{font:500 15px/1.25 system-ui,sans-serif;color:inherit;white-space:nowrap;text-decoration:none;position:relative;padding:12px 0}
     .shortcut:after{content:'';position:absolute;bottom:6px;left:0;right:0;height:1px;background:currentColor;transform-origin:left;transform:scaleX(.28)}
-    .shortcut:hover:after,.shortcut:focus-visible:after{transform:scaleX(1)}
+    .shortcut:focus-visible:after{transform:scaleX(1)}
     .foot button{box-shadow:0 4px 20px #040e1814}
-    @media(prefers-reduced-motion:no-preference){.shortcut:after{transition:transform .32s ease}.foot button{transition:transform .3s}.foot button:hover{transform:translateY(-3px)}}
+    @media(prefers-reduced-motion:no-preference){.shortcut:after{transition:transform .32s ease}}
     @media(max-width:820px){.foot{flex-direction:column;gap:14px}.foot p{text-align:center}}
     @media(max-width:450px){.shortcut{font-size:13px}.foot button{gap:9px;padding:13px 15px;font-size:14px}.actions{gap:16px}}
     @media(max-width:359px){.actions{gap:10px}.foot button{font-size:13px;padding:10px 11px}.shortcut{font-size:12px}}
@@ -38,7 +38,7 @@
       .title{animation:rise 1.1s cubic-bezier(.19,.82,.26,1) backwards}
       .foot{animation:rise .85s .22s cubic-bezier(.19,.82,.26,1) backwards}
       button span{transition:transform .3s}
-      button:hover span{transform:translateY(4px)}
+
       @keyframes cross{from{transform:translateX(-115%)}to{transform:translateX(115%)}}
       @keyframes rise{from{opacity:0;transform:translateY(30px)}}
       @supports(animation-timeline:view()){
@@ -46,7 +46,7 @@
         @keyframes drift{to{transform:translateY(7%)}}
       }
     }
-    
+
     .photo,.front{background:url("${new URL('skyline.jpg',base)}") center/100% 100% no-repeat;inset:auto;width:max(128vw,231svh);aspect-ratio:3;top:24%;left:67%;transform:translateX(-69.45%)}
     .photo{mask-image:linear-gradient(transparent,#000 32%)}
     .front{clip-path:polygon(0 55%,43% 50%,47% 43%,54% 42%,59% 35%,61% 31%,64% 31%,64% 38%,68% 36%,68.5% 24%,69.4% 1%,70.1% 24%,70.7% 40%,75% 35%,80% 42%,85% 28%,96% 27%,100% 20%,100% 100%,0 100%)}
@@ -55,7 +55,7 @@
     .signal{position:absolute;left:67%;top:25.4%;width:10px;height:10px;translate:-50% -50%;border-radius:50%;background:#bdfff3;box-shadow:0 0 15px 6px #00ffdf,0 0 62px 25px #00ffd955}
     @media(prefers-reduced-motion:no-preference){.signal{animation:beacon 1.6s ease-in-out infinite}@keyframes beacon{50%{opacity:.4;transform:scale(.7)}}}
     @media(max-width:750px){.title{white-space:normal;font-size:min(35vw,18svh);top:8%;line-height:.83}.title span{display:block}.photo,.front{top:calc(8% + min(46vw,24svh));left:70%}.signal{left:70%;top:calc(9.5% + min(46vw,24svh))}}
-    
+
 
     .mast,.facts{position:absolute;left:5%;right:5%;display:flex;align-items:center;justify-content:space-between;z-index:5;font:500 clamp(13px,1.05vw,17px)/1.2 system-ui,sans-serif;letter-spacing:-.018em}
     .mast{top:max(1.6%,env(safe-area-inset-top))}
@@ -71,16 +71,24 @@
     .foot button{border-radius:9px;position:relative;overflow:hidden;padding:17px 23px}
     .foot button:before{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 20%,#fff7,transparent 75%);transform:translateX(-110%)}
     .foot .shortcut{font-size:15px}
-    :is(a,button):focus-visible{outline:3px solid #fff;outline-offset:5px}
+    .mast a,.actions :is(button,a){min-height:44px;box-sizing:border-box}
+    .actions a{display:inline-flex;align-items:center}
+    .mast:focus-within,.foot:focus-within{animation:none}
+    :is(a,button):focus-visible{outline:3px solid currentColor;outline-offset:3px;box-shadow:0 0 0 4px #fff,0 0 0 6px #111;transition:none}
+    .shortcut:focus-visible:after{transition:none}
     section:after{content:"";position:absolute;inset:49% 0 0;background:linear-gradient(transparent,#021727 84%);pointer-events:none}
     @media(prefers-reduced-motion:no-preference){
       .mast{animation:rise .65s ease-out backwards}
       .facts span{animation:rise .7s .38s cubic-bezier(.2,.75,.2,1) backwards}
       .facts span:nth-child(2){animation-delay:.48s}
       .facts span:nth-child(3){animation-delay:.58s}
-      .foot button:hover:before,.foot button:focus-visible:before{transform:translateX(110%);transition:transform .62s}
+      @media(hover:hover) and (pointer:fine){
+        .shortcut:hover:after{transform:scaleX(1)}
+        button:hover span{transform:translateY(3px)}
+        .foot button:hover:before{transform:translateX(110%);transition:transform .38s}
       .mast a svg{transition:transform .2s}
       .mast a:hover svg{transform:translate(2px,-2px)}
+      }
     }
     @media(max-width:820px){
       .mast{top:max(6px,env(safe-area-inset-top));font-size:13px}
@@ -97,8 +105,8 @@
     @media(max-height:570px){.facts{display:none}.foot{bottom:5%}.mast{top:0}.foot p{font-size:18px}}
     @media(max-width:360px){.foot button{padding:13px 10px;font-size:13px}.actions{gap:10px}}
 @media(min-width:751px){.title{top:7%;font-size:min(20vw,36svh)}}@media(prefers-reduced-motion:no-preference){
-    .actions button{transition:translate 140ms ease-out,scale 160ms ease-out,background-color 160ms}
-    .actions button:active{scale:.97;transition-duration:100ms}
+    .actions button{transition:translate 140ms ease-out,scale 150ms ease-out,background-color 160ms}
+    .actions button:active{scale:.97;transition-duration:150ms}
    }
     .sweep{position:absolute;inset:56% 0 auto;width:100%;height:16%;pointer-events:none;color:#92ffef;opacity:.88}
     .sweep path{fill:none;stroke:currentColor;stroke-width:1.6;vector-effect:non-scaling-stroke}
@@ -115,19 +123,19 @@
 </style><section aria-label="PulseCheck"><div class="frame"><div class="photo"></div><div class="title" role="heading" aria-level="1">PulseCheck</div><div class="front"></div><div class="signal"></div></div>
    <div class="mast"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 13h5l4-10 4 18 4-12 2 4h3"/></svg>Service monitoring</span><a href="https://github.com/AnishChinnam/pulsecheck" target="_blank" rel="noopener">Source code<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div><div class="beam"></div><div class="foot"><p>Simulate an outage. Watch checkout recover.</p><div class="actions"><button type="button">Open dashboard <span aria-hidden="true">↓</span></button><a class="shortcut" href="#history">Check history ↗</a></div></div><div class="facts"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h18v7H3zm0 11h18v7H3zM6 6.5h1M6 17.5h1"/></svg>3 demo services</span><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 13h5l4-10 4 18 4-12 2 4h3"/></svg>5-minute intervals</span><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6m2-3v5l3 2"/></svg>24-hour replay</span></div><svg aria-hidden="true" class="sweep" viewBox="0 0 1200 120" preserveAspectRatio="none"><path pathLength="1" d="M0 68H175l9 -5 10 5h66l8 -10 8 10h384l19 -3 9 -10 12 13h33l12 -27 17 66 22 -99 17 73 13 -26 12 13h36l12 -6 14 6H1200"/></svg></section>`;
    const button=root.querySelector('button');
-   const go=()=>{
+   const go=(e)=>{
     const target=document.querySelector(this.getAttribute('target')||'.shell');
     if(!target)return;
     target.tabIndex=-1;
     target.focus({preventScroll:true});
-    target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'start'});
+    target.scrollIntoView({behavior:e.detail===0||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'start'});
    };
    button.onclick=go;
    root.querySelector('.shortcut').onclick=e=>{
      e.preventDefault();
      const el=document.querySelector('#history');
      el.tabIndex=-1;el.focus({preventScroll:true});
-     el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+     el.scrollIntoView({behavior:e.detail===0||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
    };
    import(new URL("entrance.js",base).href).then(({mount})=>{
      if(this.isConnected)this.release=mount(this);
